@@ -47,8 +47,11 @@ const root = content().docsRoot;
       );
     }
     // Keep the current page in view inside the sidebar (it scrolls on its own),
-    // without moving it when it's already showing.
-    const current = document.querySelector<HTMLElement>('.tree [aria-current="page"]');
+    // without moving it when it's already showing. A plugin's own page has no
+    // link of its own, so its folder heading (the innermost open one) stands in.
+    const current =
+      document.querySelector<HTMLElement>('.tree [aria-current="page"]') ??
+      [...document.querySelectorAll<HTMLElement>('.tree details[data-active] > summary')].pop();
     const sidebar = current?.closest<HTMLElement>('.sidebar');
     if (current && sidebar && sidebar.scrollHeight > sidebar.clientHeight) {
       const top = current.offsetTop;
