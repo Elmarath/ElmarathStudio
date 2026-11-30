@@ -90,6 +90,12 @@ A score type has a **Name**, an optional **Score Decider** and an optional **Wei
 | --- | --- |
 | **Distance Score Decider** | Scores an actor by its distance to the AI's pawn, blending from *Score At Min Distance* to *Score At Max Distance*. Replaces the score on every update. |
 | **Decay Score Decider** | Moves the score towards zero by *Decay Per Second*, from above or from below. Can remove the score type once it reaches zero. Good for damage that is forgotten slowly. |
+| **Sense Score Decider** | Scores an actor by the senses that sense it right now, using *Sense Scores* (by default Sight 3, Damage 2, Hearing 1). The highest one wins; *Score When Not Sensed* is used otherwise. Replaces the score on every update. |
+| **Stimulus Age Score Decider** | Scores an actor by how long ago it was last sensed, blending from *Score At Zero Age* to *Score At Max Age* over *Max Age* seconds. *Senses* limits which senses count. Replaces the score on every update. |
+
+:::note Sight and stimulus age
+Sight only reports changes, so its stimulus keeps aging while an actor stays in view. Senses in *Fresh While Sensed Senses* (Sight by default) count as age 0 while they still sense the actor.
+:::
 
 ### Ready-made Weights
 
