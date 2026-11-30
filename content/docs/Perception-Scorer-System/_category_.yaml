@@ -1,0 +1,7 @@
+label: "Perception Scorer System"
+position: 11
+summary: "Score the actors your AI perceives with modular score types, and always know which one matters most."
+description: "Learn how to use the Perception Scorer System!"
+featured: false
+wip: true
+# TODO: add a thumbnail.png and the links (fab, github) once the plugin is released.
