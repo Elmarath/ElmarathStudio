@@ -6,7 +6,7 @@ import PostCard from '../cards/PostCard.astro';
 interface Props {
   count?: number;
 }
-const { count = 3 } = Astro.props;
+const { count = 4 } = Astro.props;
 const posts = content().posts.slice(0, count);
 ---
 
@@ -14,9 +14,25 @@ const posts = content().posts.slice(0, count);
   posts.length > 0 && (
     <section class="container section">
       <SectionHeader eyebrow="From the blog" title="Latest posts" actionLabel="All posts" actionHref="/blog" count={content().posts.length} />
-      <div class="grid" style="--min: 300px">
-        {posts.map((post) => <PostCard post={post} />)}
+      <div class="posts">
+        <div class="grid" style="--min: 300px">
+          {posts.map((post) => <PostCard post={post} />)}
+        </div>
       </div>
     </section>
   )
 }
+
+<style>
+  .posts {
+    container-type: inline-size;
+  }
+
+  /* The fourth post only shows where it completes a row: two columns (616px to
+     931px of grid: 300px cards, 16px gaps) or four (1248px and up). */
+  @container (width < 616px) or (932px <= width < 1248px) {
+    .grid > :global(:nth-child(4)) {
+      display: none;
+    }
+  }
+</style>
