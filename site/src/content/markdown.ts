@@ -32,6 +32,8 @@ export interface Rendered {
   headings: Heading[];
   /** The page has a ```mermaid diagram (its script then loads on that page only). */
   mermaid: boolean;
+  /** The page has a ```blueprint graph (the viewer then loads on that page only). */
+  blueprint: boolean;
 }
 
 interface Options {
@@ -95,7 +97,7 @@ export function youtubeFacade(videoId: string, start?: number, title = 'YouTube 
   );
 }
 
-function sitePlugin(options: Options, state: { headings: Heading[]; mermaid: boolean }) {
+function sitePlugin(options: Options, state: { headings: Heading[]; mermaid: boolean; blueprint: boolean }) {
   const repo = content();
   return async (tree: Root) => {
     const images: { node: Element; parent: Parent; index: number }[] = [];
@@ -174,6 +176,16 @@ function sitePlugin(options: Options, state: { headings: Heading[]; mermaid: boo
           parent.children[index] = raw(`<pre class="mermaid">${escapeHtml(toString(code))}</pre>`);
           return SKIP;
         }
+        if (code && cls(code).includes('language-blueprint')) {
+          // Unreal's copied node text. The viewer draws it on the page; until then (or without
+          // JavaScript) the text itself shows, collapsed, with a copy button.
+          state.blueprint = true;
+          parent.children[index] = raw(
+            `<figure class="blueprint" data-blueprint><pre class="blueprint-source" tabindex="0">${escapeHtml(toString(code).trim())}</pre>` +
+              `<figcaption><span>Blueprint</span><button type="button" class="code-copy" data-copy aria-label="Copy Blueprint nodes">${iconSvg('copy')}<span>Copy</span></button></figcaption></figure>`,
+          );
+          return SKIP;
+        }
         if (code) {
           // Normalise the language for Shiki; unknown ones are shown as plain text.
           const lang = cls(code).find((c) => c.startsWith('language-'))?.slice('language-'.length).toLowerCase();
@@ -186,7 +198,8 @@ function sitePlugin(options: Options, state: { headings: Heading[]; mermaid: boo
 
       if (node.tagName === 'table' && parent && index != null) {
         parent.children[index] = { type: 'element', tagName: 'div', properties: { className: ['table-wrap'] }, children: [node] };
-        return SKIP;
+        // Not SKIP: links and images in the cells still need resolving.
+        return;
       }
     });
 
@@ -263,7 +276,7 @@ export function render(markdown: string, options: Options): Promise<Rendered> {
   let hit = cache.get(key);
   if (!hit) {
     hit = (async () => {
-      const state = { headings: [] as Heading[], mermaid: false };
+      const state = { headings: [] as Heading[], mermaid: false, blueprint: false };
       const file = await unified()
         .use(remarkParse)
         .use(remarkGfm)
@@ -288,7 +301,7 @@ export function render(markdown: string, options: Options): Promise<Rendered> {
         .use(codeFrames)
         .use(rehypeStringify, { allowDangerousHtml: true })
         .process(preprocess(markdown, { todoPlaceholders: options.wip }));
-      return { html: String(file), headings: state.headings, mermaid: state.mermaid };
+      return { html: String(file), headings: state.headings, mermaid: state.mermaid, blueprint: state.blueprint };
     })();
     cache.set(key, hit);
   }

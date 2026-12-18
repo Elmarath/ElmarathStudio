@@ -160,3 +160,10 @@
 
 /* Placeholder for content still to come on a work-in-progress doc. */
 .prose .todo-placeholder { color: var(--text-3); font-family: var(--mono); letter-spacing: 0.3em; user-select: none; }
+
+/* Blueprint graphs: the node text is the fallback; the viewer replaces it once loaded. */
+.prose figure.blueprint { margin: 24px 0; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--code-bg); overflow: hidden; }
+.prose figure.blueprint figcaption { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 14px; border-top: 1px solid var(--border); font: 12px/1 var(--mono); color: var(--text-3); }
+.prose figure.blueprint pre.blueprint-source { margin: 0; padding: 12px 14px; max-height: 8.5em; overflow: auto; font: 12px/1.5 var(--mono); color: var(--text-3); white-space: pre; }
+.prose figure.blueprint[data-drawn] pre.blueprint-source { display: none; }
+.prose figure.blueprint ueb-blueprint { --ueb-height: 480px; display: block; }

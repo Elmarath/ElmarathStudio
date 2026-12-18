@@ -1,6 +1,7 @@
 ---
 // Rendered Markdown. Draws a ```mermaid diagram on pages that have one: the
-// diagram library loads there only, after the page is idle.
+// diagram library loads there only, after the page is idle. A ```blueprint
+// block (Unreal node text) is drawn the same way by the Blueprint viewer.
 import '../styles/prose.css';
 import type { Rendered } from '../content/markdown.ts';
 
@@ -11,6 +12,16 @@ const { rendered } = Astro.props;
 ---
 
 <div class="prose" data-mermaid={rendered.mermaid ? '' : undefined} set:html={rendered.html} />
+
+{
+  rendered.blueprint && (
+    <script>
+      import { onPage } from '../scripts/lifecycle.ts';
+      import { drawBlueprints } from '../scripts/blueprint.ts';
+      onPage(drawBlueprints);
+    </script>
+  )
+}
 
 {
   rendered.mermaid && (

@@ -84,11 +84,12 @@ const toc = headings.length > 1;
     .sidebar,
     .sidebar:popover-open {
       position: sticky;
+      /* `inset` first: it's shorthand for `top` too, and sticky needs the top. */
+      inset: auto;
       top: var(--nav-h);
       display: block;
       width: auto;
       height: calc(100dvh - var(--nav-h));
-      inset: auto;
       border-right: 1px solid var(--border);
       background: none;
       animation: none;
