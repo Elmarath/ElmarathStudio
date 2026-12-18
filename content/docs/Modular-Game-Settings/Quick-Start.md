@@ -4,36 +4,28 @@ sidebar_position: 2
 
 # Quick Start
 
-Let's build a working settings menu with one setting in it: a **VSync** toggle. It takes about ten minutes, needs no C++, and touches every piece of the plugin once. After this, every other setting is more of the same.
+Build a settings menu with one setting: a **VSync** toggle. It takes about ten minutes and needs no C++.
 
-## Before You Start
+## Install
 
-1. Copy the plugin into your project's `Plugins/` folder.
-2. Open your project and go to **Edit → Plugins**. Enable **Modular Game Settings** and **CommonUI**.
+1. Copy the plugin into your project's `Plugins` folder.
+2. Open **Edit → Plugins** and enable **Modular Game Settings** and **CommonUI**.
 3. Restart the editor.
-
-:::tip Three words you'll see a lot
-- A **Blueprint class** is visual code: nodes connected with wires.
-- A **Data Asset** is a file that only holds data, edited like a form.
-- A **Widget Blueprint** is a piece of UI, designed in the UMG editor.
-:::
 
 ---
 
-## 1. Tell the Plugin Where the Value Lives
+## 1. Create the Getter/Setter
 
-VSync is stored in Unreal's built-in *Game User Settings*. We need something that can read it and write it: a **Getter/Setter**.
+The Getter/Setter reads and writes the value. VSync lives in Game User Settings.
 
-1. In the Content Browser, right click → **Blueprint Class**.
-2. Search for **Modular Setting Getter Setter**, pick it as the parent, and name the asset `BPGS_VSync`.
-3. Override **Get Value**:
-   - `Get Game User Settings` → `Is VSync Enabled` → return `"true"` or `"false"`.
-4. Override **Set Value**:
-   - `Get Game User Settings` → `Set VSync Enabled`, with `Value == "true"`.
-   - Then call `Apply Settings`, which also saves the value to disk.
-5. Compile and save.
+1. Right click in the Content Browser → **Blueprint Class**.
+2. Pick **Modular Setting Getter Setter** as the parent. Name it `BPGS_VSync`.
+3. Override **Get Value**: return `"true"` or `"false"` from `Get Game User Settings → Is VSync Enabled`.
+4. Override **Set Value**: call `Set VSync Enabled` with `Value == "true"`, then `Apply Settings`.
 
-This is the whole `BPGS_VSync` from the [Elmarath Museum](./Example-Project.md), as the real nodes. Drag to move around, scroll to zoom.
+Every value is text: `"true"`, `"2"`, `"0.75"`.
+
+This is the finished `BPGS_VSync` from the [Example Project](./Example-Project.md). Drag to move around, scroll to zoom.
 
 ```blueprint
 Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_0" ExportPath="/Script/BlueprintGraph.K2Node_Event'/_GF_MUS_ModularGameSettings/UI/GameUserSettings/Blueprints/BPGS_VSync.BPGS_VSync:EventGraph.K2Node_Event_0'"
@@ -87,95 +79,76 @@ Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallF
 End Object
 ```
 
-:::note Why is the value text?
-Every setting's value is a string: `"true"`, `"2"`, `"0.75"`. It keeps the plugin simple and lets one system carry any type. The reasoning is in [Design Decisions](./Design-Decisions.md#3-every-value-is-text).
-:::
-
 ---
 
-## 2. Add the Setting to a Page
+## 2. Create the Registry
 
-A **Registry** is one page of your menu.
+A registry is one page of the menu.
 
 1. Right click → **Miscellaneous → Data Asset** → **Modular Settings Registry**. Name it `DA_Settings_Display`.
-2. Open it and add an element to **Sections**. Set its **Display Name** to `Display`.
-3. Add an element to that section's **Settings** and pick **Toggle Setting**.
+2. Add an element to **Sections**. Set its **Display Name** to `Display`.
+3. Add an element to the section's **Settings** and pick **Toggle Setting**.
 4. Fill it in:
-   - **Setting Name**: `VSync` (the ID, players never see it)
-   - **Display Name**: `VSync` (the label, players do see it)
+   - **Setting Name**: `VSync`. This is the ID. Players never see it.
+   - **Display Name**: `VSync`. This is the label.
    - **Getter Setter**: `BPGS_VSync`
-5. Save.
 
-![The VSync toggle setting expanded in a registry, showing its Setting Name, Display Name and Getter Setter](./img/M05_RegistryVSync.png)
+![The VSync toggle setting in a registry](./img/M05_RegistryVSync.png)
 
 ---
 
-## 3. Draw the Row
+## 3. Create the Row Widget
 
-Now we decide what a toggle looks like.
-
-1. Right click → **User Interface → Widget Blueprint**, and pick **Modular Setting Entry Widget** as the parent. Name it `WBP_SettingRow_Toggle`.
+1. Right click → **User Interface → Widget Blueprint**. Pick **Modular Setting Entry Widget** as the parent. Name it `WBP_SettingRow_Toggle`.
 2. In the Designer, add a **Text** for the label and a **Check Box** for the value.
-3. In the class defaults, give it a **Style** (any Common Button Style).
-4. In the Graph, wire up three things:
+3. In the class defaults, set a **Style** (any Common Button Style).
+4. In the Graph, add three things:
 
 | When | Do |
 | --- | --- |
 | **On Setting Assigned** | Set the label to the setting's *Display Name*. |
-| **On Setting Value Changed** | Set the check box to checked if `Value == "true"`. |
-| **On Check State Changed** (the check box's own event) | `Get Setting` → `Set Value` with `"true"` or `"false"`. |
+| **On Setting Value Changed** | Check the box if `Value == "true"`. |
+| **On Check State Changed** | `Get Setting → Set Value` with `"true"` or `"false"`. |
 
-![The event graph of a toggle row widget: On Setting Assigned, On Setting Value Changed and the toggle's own changed event](./img/M06_ToggleRowWidget.png)
+![The event graph of a toggle row widget](./img/M06_ToggleRowWidget.png)
 
-*The toggle row from Thrall Guard. It uses a custom toggle button instead of a check box and lets its parent class set the label, but it is the same three steps.*
-
-That is the whole contract of a row: **show what you are told, report what the player did.**
+A row only does two things: show what it is told, and report what the player did.
 
 ---
 
-## 4. Connect the Kind to the Row
-
-The plugin needs to know that a *Toggle Setting* should be drawn with your new widget.
+## 4. Create the Widget Mapping
 
 1. Right click → **Miscellaneous → Data Asset** → **Modular Setting Widget Mapping**. Name it `DA_SettingWidgets`.
-2. Add an entry to **Row Widgets**: **Toggle Setting** on the left, `WBP_SettingRow_Toggle` on the right.
-3. Save.
+2. Add an entry to **Row Widgets**: **Toggle Setting** → `WBP_SettingRow_Toggle`.
 
-You do this once per kind. Your next fifty toggles will use the same row automatically.
+Every toggle you add later uses this row.
 
 ---
 
-## 5. Put It on Screen
+## 5. Show It
 
-1. Open your menu widget (or create a new Widget Blueprint).
-2. From the Palette, drag in a **Modular Settings List View**. Name it `SettingsList` and check **Is Variable**.
-3. With it selected:
-   - **Widget Mapping**: `DA_SettingWidgets`
-   - **Entry Widget Class**: `WBP_SettingRow_Toggle` (Unreal requires one here; the mapping decides what is really used)
-4. On **Event Construct**, call `SettingsList` → **Set Registry** with `DA_Settings_Display`.
+1. In your menu widget, drag in a **Modular Settings List View**. Name it `SettingsList` and enable **Is Variable**.
+2. Set **Widget Mapping** to `DA_SettingWidgets`.
+3. Set **Entry Widget Class** to `WBP_SettingRow_Toggle`. Unreal requires one. The mapping decides what is really used.
+4. On **Event Construct**, call `SettingsList → Set Registry` with `DA_Settings_Display`.
 5. Add an **Apply** button that calls **Apply Changes**, and a **Discard** button that calls **Discard Changes**.
 
-![The settings list view selected in the UMG designer, with its Widget Mapping set in the Details panel](./img/M08_ListViewDesigner.png)
+![The list view in the UMG designer, with its Widget Mapping set](./img/M08_ListViewDesigner.png)
 
 ---
 
-## 6. Press Play
+## 6. Play
 
-Open your menu and click the checkbox. Nothing happens to the game yet, and that is correct: the change is waiting. Press **Apply** and VSync changes. Toggle it again, press **Discard**, and the checkbox jumps back.
+Click the check box. Nothing changes in the game yet. Press **Apply** and VSync changes. Toggle it again and press **Discard**, and the check box goes back.
 
-![Placeholder for a video of the finished quick start](./img/M09_QuickStartResult.png)
+That's a complete menu. To add another setting, repeat steps 1 and 2.
 
-🎉 That's a complete settings menu. To add a second setting you only repeat **step 1 and 2**.
+## Nothing Showing?
 
----
-
-## Nothing Showed Up?
-
-| Symptom | Check |
+| Problem | Check |
 | --- | --- |
-| The list is empty | Is **Set Registry** called, and is **Widget Mapping** set on the List View? |
-| One setting is missing | Is its kind in the Widget Mapping? Search the Output Log for `LogModularGameSettings`. |
-| No section title | Section titles need a **Section Widget Class** in the mapping. See [Building the UI](./Building-The-UI.md#section-titles). |
-| The value resets after a restart | The plugin doesn't save anything by itself. Save in your **Set Value**, like `Apply Settings` above. |
+| The list is empty | **Set Registry** is called, and **Widget Mapping** is set. |
+| One setting is missing | Its kind is in the Widget Mapping. Search the Output Log for `LogModularGameSettings`. |
+| The value resets after restart | The plugin doesn't save. Save in your **Set Value**. |
 
 More in [Troubleshooting](./Troubleshooting.md).

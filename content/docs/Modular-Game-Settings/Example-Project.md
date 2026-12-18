@@ -4,9 +4,7 @@ sidebar_position: 7
 
 # Example Project
 
-The best way to learn a UI plugin is to open a finished menu and take it apart.
-
-The settings menu in the demo comes from **Thrall Guard**, the game this plugin was built for. So it is not a demo made to look good in a screenshot: it's a production menu, in a project small enough to read in an afternoon.
+Open a finished menu and take it apart. The settings menu in the Elmarath Museum is a production menu, small enough to read in an afternoon.
 
 ![The Display page of the example project: Screen Resolution disabled by an edit condition, and the description panel](./img/museum_Display.jpg)
 
@@ -51,7 +49,7 @@ A suggested path, about fifteen minutes:
 
 1. **Play first.** Open the settings menu and try to break it. Change things, switch tabs, discard.
 2. **Open a registry**, starting with `DA_Settings_Display`. Compare what you see in the asset with what you saw on screen.
-3. **Open one getter/setter**, such as `BPGS_VSync`. It's a few nodes. You can see the same graph in the [Quick Start](./Quick-Start.md#1-tell-the-plugin-where-the-value-lives).
+3. **Open one getter/setter**, such as `BPGS_VSync`. It's a few nodes. You can see the same graph in the [Quick Start](./Quick-Start.md#1-create-the-gettersetter).
 4. **Open the Widget Mapping**, and follow one entry to its row widget.
 5. **Read the interesting one.** `BPGS_ScreenResolution` reacts to another setting, and shows most of the plugin's ideas in a single Blueprint. It is shown in full in the [Recipes](./Recipes.md#change-a-value-when-another-setting-changes).
 

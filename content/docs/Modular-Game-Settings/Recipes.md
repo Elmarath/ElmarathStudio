@@ -4,32 +4,17 @@ sidebar_position: 5
 
 # Recipes
 
-Solutions to the things almost every settings menu needs. Each recipe stands on its own.
+Each recipe stands on its own. Graphs are from the [Example Project](./Example-Project.md). Drag to move around, scroll to zoom.
 
 ## Disable a Setting Based on Another
 
-**Goal:** In *Windowed Fullscreen* the game always runs at the desktop resolution, so the resolution setting should be greyed out and say why.
+**Goal:** In *Windowed Fullscreen* the game uses the desktop resolution, so grey out the resolution setting and say why.
 
 1. Create a Blueprint with **Modular Setting Edit Condition** as the parent.
-2. Override **Get Edit State**:
-
-```text
-Get Edit State (Setting)
-│
-├─ Setting → Get Registry → Find Setting "FullscreenMode" → Get Value
-│
-├─ Value == "1"  (Windowed Fullscreen)
-│     return  Disabled, "Windowed Fullscreen always uses the desktop resolution"
-│
-└─ otherwise
-      return  Editable
-```
-
+2. Override **Get Edit State**. Read *Fullscreen Mode* with `Get Registry → Find Setting → Get Value`. Return **Disabled** with a reason, or **Editable**.
 3. In the registry, add it to the resolution setting's **Edit Conditions**.
 
-There is nothing to bind or refresh. Conditions are asked again every time a value changes, including unapplied changes, so the row greys out the moment the player picks the mode.
-
-This is `BPC_ScreenResolution` from the [Elmarath Museum](./Example-Project.md). The whole rule is eight nodes: it reads *Fullscreen Mode*, and returns **Disabled** with a reason, or **Editable**.
+Conditions run again on every change, including unapplied ones, so the row greys out as soon as the player picks the mode.
 
 ```blueprint
 Begin Object Class=/Script/BlueprintGraph.K2Node_FunctionEntry Name="K2Node_FunctionEntry_0" ExportPath="/Script/BlueprintGraph.K2Node_FunctionEntry'/_GF_MUS_ModularGameSettings/UI/GameUserSettings/Blueprints/BPC_ScreenResolution.BPC_ScreenResolution:GetEditState.K2Node_FunctionEntry_0'"
@@ -109,23 +94,12 @@ End Object
 
 ## Change a Value When Another Setting Changes
 
-**Goal:** When the player switches to *Fullscreen*, the resolution should jump to their desktop resolution, before they press Apply.
+**Goal:** When the player picks *Fullscreen*, set the resolution to the desktop resolution before they press Apply.
 
-In the resolution's getter/setter, override **On Other Setting Changed**:
+In the resolution's Getter/Setter, override **On Other Setting Changed**:
 
-```text
-On Other Setting Changed (OtherSetting, Value)
-│
-├─ OtherSetting.SettingName == "FullscreenMode" ?     if not, do nothing
-│
-├─ OtherSetting.Is Dirty  AND  Value == "0"  (Fullscreen)
-│     Get Setting → Set Value (desktop resolution)
-│
-└─ otherwise  (another mode, or the player discarded)
-      Get Setting → Set Value (Get Setting → Get Saved Value)
-```
-
-This is the complete `BPGS_ScreenResolution` from the [Elmarath Museum](./Example-Project.md), with **Set Value** and **On Other Setting Changed** in one graph.
+- If the setting is *Fullscreen Mode*, it is dirty, and the value is Fullscreen: call **Set Value** on the setting with the desktop resolution.
+- Otherwise: call **Set Value** with **Get Saved Value**, to restore it.
 
 ```blueprint
 Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_0" ExportPath="/Script/BlueprintGraph.K2Node_Event'/_GF_MUS_ModularGameSettings/UI/GameUserSettings/Blueprints/BPGS_ScreenResolution.BPGS_ScreenResolution:EventGraph.K2Node_Event_0'"
@@ -427,38 +401,34 @@ Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallF
 End Object
 ```
 
-![Placeholder for a video of the resolution following the fullscreen mode](./img/M11_ResolutionFollowsMode.png)
-
-Three details make this robust:
-
-- **Call Set Value on the setting**, not on the getter/setter. The setting's Set Value keeps the change unapplied. The getter/setter's writes it to the game immediately.
-- **Check Is Dirty.** This event also fires on Discard, and without the check you would create a new change right after the player threw theirs away.
-- **Order matters on Apply.** Settings are written in registry order, so put *Fullscreen Mode* above *Resolution*.
+- **Call Set Value on the setting**, not on the Getter/Setter. The setting keeps the change unapplied. The Getter/Setter writes it to the game at once.
+- **Check Is Dirty.** The event also fires on Discard.
+- **Order matters on Apply.** Settings are written in registry order. Put *Fullscreen Mode* above *Resolution*.
 
 ---
 
 ## Build a List of Options at Runtime
 
-**Goal:** The available resolutions depend on the player's monitor, so they can't be typed into the asset.
+**Goal:** Available resolutions depend on the monitor.
 
 1. Create a Blueprint with **Modular Choice Setting** as the parent.
-2. Override **Get Options**, and return one option per resolution: a **Value** like `2560x1440` and a **Display Name** like `2560 x 1440`.
-3. Use this class for the setting in your registry. It keeps using your choice row, because it inherits from Choice Setting.
+2. Override **Get Options**. Return one option per resolution: a **Value** like `2560x1440` and a **Display Name** like `2560 x 1440`.
+3. Use this class for the setting in your registry. It keeps using your choice row.
 
-If the list depends on another setting, read that setting with **Get Registry → Find Setting → Get Value**. That returns the player's *unapplied* pick, so the list follows the menu and not the last saved state.
+To depend on another setting, read it with **Get Registry → Find Setting → Get Value**. That is the player's *unapplied* pick.
 
-:::tip Always include the current value
-If the current value isn't in the list, a choice row has nothing to show as selected. Add it to the options when it's missing.
+:::tip Include the current value
+If the current value isn't in the list, the row has nothing to show as selected.
 :::
 
 ---
 
 ## Quality Presets with a Custom State
 
-**Goal:** *Low / Medium / High / Epic*, which changes to *Custom* as soon as the player touches an individual option.
+**Goal:** *Low / Medium / High / Epic*, switching to *Custom* when the player changes one option.
 
-1. Add a **Preset Setting** to your registry. It needs no getter/setter.
-2. Add one entry to **Presets** per level. Each gets a **Value**, a **Display Name**, and a map of **Setting Name → value**:
+1. Add a **Preset Setting** to your registry. It needs no Getter/Setter.
+2. Add one entry to **Presets** per level, with a **Value**, a **Display Name** and a map of **Setting Name → value**.
 
 ```text
 High
@@ -468,43 +438,22 @@ High
 └── ViewDistanceQuality  → 2
 ```
 
-That's the whole recipe. You never write code for *Custom*: the preset compares itself to the other settings, and when none of its entries match, it shows **Custom Display Name**.
+The preset compares itself to the other settings. When none match, it shows **Custom Display Name**. Disabled and hidden settings are neither set nor compared.
 
-![Placeholder for a video of a quality preset switching to Custom](./img/M13_QualityPreset.png)
-
----
-
-## A Volume Slider That Updates Live
-
-1. Add a **Slider Setting** with Minimum `0`, Maximum `1`, Step `0.05`.
-2. Check **Apply Immediately**, so the player hears the change while dragging.
-3. In the getter/setter, read and write the volume of your Sound Class or Control Bus, and save it wherever you keep audio settings.
+![Overall Scalability set to High changes every quality row](./img/museum_Preset.jpg)
 
 ---
 
-## One Getter/Setter for Many Console Variables
+## Auto-Detect Graphics
 
-**Goal:** You have ten options that are each just a console variable, and you don't want ten Blueprints.
+**Goal:** A button that runs the hardware benchmark and suggests quality settings the player can still discard.
 
-1. Create one getter/setter, `BPGS_ConsoleVariable`.
-2. Add a variable `CVarName` (Name or String) and check **Instance Editable**.
-3. **Get Value** reads the console variable called `CVarName`. **Set Value** writes it.
-4. Pick this same Blueprint on each setting and type a different `CVarName` in the registry.
-
----
-
-## Auto-Detect Graphics (an Action)
-
-**Goal:** A button that runs the engine's hardware benchmark and suggests quality settings, which the player can still accept or reject.
-
-1. Add an **Action Setting** to your registry, and give it a getter/setter. An Action has no value: its **Set Value** runs every time the button is pressed.
+1. Add an **Action Setting** and give it a Getter/Setter. Its **Set Value** runs every time the button is pressed.
 2. In **Set Value**, show a "please wait" modal and run the engine's hardware benchmark.
 3. Undo the benchmark in the engine, so nothing has changed yet.
-4. For each quality setting, call **Set Value on the setting** (not on the getter/setter) with the recommended value.
+4. Call **Set Value on the setting** for each quality setting with the recommended value.
 
-Step 4 is the trick. The suggestions become ordinary unapplied changes, so the player sees them marked as changed, and can press **Apply** or **Discard** like for anything else. The Overall Quality preset then shows *Custom* or a matching level by itself.
-
-This is `ApplyBenchmarkResults` from `BPGS_Benchmark` in the [Elmarath Museum](./Example-Project.md):
+The suggestions become normal unapplied changes: marked as changed, and open to Apply or Discard.
 
 ```blueprint
 Begin Object Class=/Script/BlueprintGraph.K2Node_FunctionEntry Name="K2Node_FunctionEntry_0" ExportPath="/Script/BlueprintGraph.K2Node_FunctionEntry'/_GF_MUS_ModularGameSettings/UI/GameUserSettings/Blueprints/BPGS_Benchmark.BPGS_Benchmark:ApplyBenchmarkResults.K2Node_FunctionEntry_0'"
@@ -732,38 +681,18 @@ End Object
 
 ---
 
-## Save Once Instead of Once per Setting
-
-If ten settings write to the same SaveGame, saving inside every **Set Value** means ten disk writes for one press of Apply.
-
-Write the values in **Set Value**, and do the saving in **On Changes Applied**. That event runs after all setters have finished, once for each getter/setter class that was written.
-
----
-
-## A "Restart Required" Notice
-
-1. Create a fragment `BPF_RequiresRestart`. It needs no variables: its presence is the information.
-2. Add it to the settings that need a restart.
-3. Bind to the List View's **On Settings Applied**. For each change, call `Change.Setting → Find Fragment (BPF_RequiresRestart)`. If any is valid, show your dialog.
-
----
-
 ## Key Bindings
 
 A key binding is a setting whose value is a key name, like `SpaceBar`.
 
-1. Make a Blueprint child of **Modular Setting**. This is your new kind.
-2. Make a row widget that listens for a key press and calls **Set Value** with the key's name. The getter/setter base has **Key To Value** and **Value To Key** helpers for the conversion.
+1. Make a Blueprint child of **Modular Setting**. This is your new kind. The Example Project's `BP_KeyBindingSetting` adds a *Mapping Name* and a *Slot*.
+2. Make a row widget that opens a "Press a key" prompt and calls **Set Value** with the key's name. **Key To Value** and **Value To Key** convert between a Key and text.
 3. Add the kind and its row to the Widget Mapping.
-4. In the getter/setter, read and write the mapping in **Enhanced Input User Settings**.
+4. In the Getter/Setter, read and write the mapping with **Enhanced Input User Settings**. **Get Value** reads the key. **Set Value** remaps it. **On Changes Applied** saves once.
 
-The [Elmarath Museum](./Example-Project.md) does it this way. `BP_KeyBindingSetting` is a Blueprint child of **Modular Setting** that adds a *Mapping Name* and a *Slot*. Its getter/setter uses Enhanced Input's player mappable key profile: **Get Value** reads the current key of the mapping, **Set Value** remaps it (and reports when the key is refused), and **On Changes Applied** saves the Enhanced Input user settings once. The row widget opens a "Press a key" modal.
+![The Controls page, with a key binding and Revert To Defaults](./img/museum_Controls.jpg)
 
-![The Controls page of the example project, with a key binding and Revert To Defaults](./img/museum_Controls.jpg)
-
-![The Press a key prompt that opens when a key binding row is clicked](./img/museum_Rebind.jpg)
-
-This is **Get Value** of that getter/setter:
+![The Press a key prompt](./img/museum_Rebind.jpg)
 
 ```blueprint
 Begin Object Class=/Script/BlueprintGraph.K2Node_FunctionEntry Name="K2Node_FunctionEntry_0" ExportPath="/Script/BlueprintGraph.K2Node_FunctionEntry'/_GF_MUS_ModularGameSettings/UI/GameUserSettings/Blueprints/BPGS_KeyBinding.BPGS_KeyBinding:GetValue.K2Node_FunctionEntry_0'"
@@ -943,3 +872,33 @@ Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="K2Node_Variab
    CustomProperties Pin (PinId=7B8F37E04E094DBD6690EA8BEC0D34B6,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject="/Script/Engine.BlueprintGeneratedClass'/_GF_MUS_ModularGameSettings/UI/GameUserSettings/Blueprints/BP_KeyBindingSetting.BP_KeyBindingSetting_C'",PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,LinkedTo=(K2Node_DynamicCast_0 8D8C6A9F4506D97EEAE35B9F6C8881AE,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
 End Object
 ```
+
+---
+
+## A Volume Slider That Updates Live
+
+1. Add a **Slider Setting** with Minimum `0`, Maximum `1`, Step `0.05`.
+2. Enable **Apply Immediately**.
+3. In the Getter/Setter, write the volume of your Sound Class or Control Bus.
+
+---
+
+## One Getter/Setter for Many Console Variables
+
+1. Create `BPGS_ConsoleVariable` with an *Instance Editable* variable `CVarName`.
+2. **Get Value** reads the console variable. **Set Value** writes it.
+3. Pick this Blueprint on each setting and type a different `CVarName` in the registry.
+
+---
+
+## Save Once Instead of Once per Setting
+
+Write values in **Set Value**. Save in **On Changes Applied**, which runs once after all setters have finished.
+
+---
+
+## A "Restart Required" Notice
+
+1. Create a fragment `BPF_RequiresRestart`. It needs no variables.
+2. Add it to the settings that need a restart.
+3. Bind to the List View's **On Settings Applied**. For each change, call `Change.Setting → Find Fragment (BPF_RequiresRestart)`. If it is valid, show your dialog.
