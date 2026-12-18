@@ -14,6 +14,10 @@ These docs only cover the basics for now. Full documentation is coming later.
 
 Instead of "attack the closest enemy", your AI can weigh many things together: how close an actor is, how much damage it dealt, whether it is winding up an attack, and anything else you can describe as a number.
 
+![An AI scoring the actors it perceives: two hostile soldiers, a friendly one and a dropped weapon, each with its own score](./img/T_PerceptionScorerBackground.webp)
+
+*AI-generated concept image of a use case. Not in-game footage.*
+
 ---
 
 ### ⭐ Key Benefits
@@ -22,7 +26,8 @@ Instead of "attack the closest enemy", your AI can weigh many things together: h
 - **Modular scoring:** every reason to care about an actor is its own *Score Type* asset.
 - **Weights:** decide how much each score type counts towards the total score.
 - **Negative scores:** make an actor less interesting, for example while it is blocking.
-- **React to events:** *Score Listeners* turn things that happen in the world, like damage or an attack windup, into scores.
+- **One asset per AI type:** a *System Info* asset holds every setting, so a melee, ranged or coward AI each get their own.
+- **React to events:** *Score Listeners* turn what happens to the AI, like damage, into scores. *Entity Listeners* do the same for each scored actor, like an enemy winding up an attack.
 - **Highest scored actor:** events fire when another actor takes the lead, overall and for each team attitude.
 - **No flickering targets:** a switch margin keeps the current target until another one is clearly better.
 - **Extend in Blueprint:** write your own score deciders, weights, filters, attitude deciders and listeners.
@@ -35,13 +40,15 @@ Instead of "attack the closest enemy", your AI can weigh many things together: h
 | Concept | What it is |
 | --- | --- |
 | **Perception Scorer System** | The component (`UPerceptionScorerSystem`). Add it to an AI controller that has an AI Perception component. |
+| **System Info** | A data asset with all the component's settings. Make one per type of AI. |
 | **Scored Entity** | One perceived actor with its team attitude, its score per score type and its total score. |
 | **Score Type** | A data asset for one reason to score an actor, for example *Distance* or *Damage Taken*. |
 | **Score Decider** | The rule inside a score type that updates its score over time. |
 | **Score Weight** | The multiplier of a score type's score in the total score. |
 | **Entity Filter** | Decides which perceived actors are scored at all, for example to leave out friendly ones. |
 | **Team Attitude Decider** | Decides whether an actor is Friendly, Neutral or Hostile. |
-| **Score Listener** | Listens to events in the world and turns them into scores. Every AI has its own copy. |
+| **Score Listener** | Listens to events of the AI itself or the world and turns them into scores. Every AI has its own copy. |
+| **Entity Listener** | Listens to events of one scored actor and turns them into scores. Every scored actor gets its own copy. |
 
 The total score of an actor is the sum of its scores, each multiplied by the weight of its score type:
 
@@ -53,27 +60,87 @@ Scores and totals can be negative.
 
 ---
 
+## Use Cases
+
+A few ways to set the plugin up. Each one is a System Info with a handful of score types; the names in *italics* are score types you create.
+
+### Melee Fighter: Hit What Hits You
+
+A melee AI should fight the closest enemy, but turn on whoever is hurting it.
+
+| Score type | Decider | Weight | Why |
+| --- | --- | --- | --- |
+| *Distance* | Distance Score Decider, 1 close to 0 far | 1 | Prefers enemies within reach. |
+| *Damage Taken* | Decay Score Decider, slow decay | 0.05 | Added by a damage [score listener](#score-listeners) with the damage amount. |
+| *Incoming Attack* | Decay Score Decider, fast decay | 2 | Added by an [entity listener](#entity-listeners) when an enemy winds up an attack, so the AI turns to face it. |
+
+Use a **Team Attitude Entity Filter** with only *Score Hostile*, and a **Highest Score Switch Margin** of 0.2, so the AI doesn't spin between two enemies with almost the same score. Set the target from **On Highest Scored Entity By Attitude Changed**.
+
+### Ranged Shooter: Keep Line of Sight
+
+A ranged AI should shoot what it can see, and not care much how far away it is.
+
+| Score type | Decider | Weight | Why |
+| --- | --- | --- | --- |
+| *Sensed By* | Sense Score Decider, Sight 3, Hearing 1 | 1 | Visible enemies win over heard ones. |
+| *Last Seen* | Stimulus Age Score Decider, Sight only, Max Age 5 | 1 | An enemy that just ducked behind cover stays interesting for a few seconds. |
+| *Distance* | Distance Score Decider | 0.2 | Only breaks ties. |
+
+### Threat and Aggro
+
+A boss or tank-style enemy builds threat for each player and attacks the one with the most, like the aggro tables of many RPGs.
+
+| Score type | Decider | Weight | Why |
+| --- | --- | --- | --- |
+| *Threat* | Decay Score Decider, very slow decay | 1 | Damage, taunts and heals on allies all call **Add Score**, each with its own amount. |
+| *Taunted* | Decay Score Decider, fast decay, removes itself at zero | 10 | A taunt adds a big score that wears off in a few seconds. |
+
+Set **Highest Score Switch Margin** to 0.1, so a player has to build 10% more threat than the current target before the boss turns.
+
+### Blocking and Weak Spots
+
+Negative scores make an actor *less* interesting. An entity listener on each enemy adds a negative *Blocking* score while the enemy blocks and removes it when it stops, so the AI looks for an opening on someone else. The same works the other way: a positive *Stunned* or *Low Health* score makes the AI go for the kill.
+
+### Support: Pick Who Needs Help
+
+Scoring isn't only for enemies. A healer uses a **Team Attitude Entity Filter** with only *Score Friendly*, and a *Missing Health* score type with your own [score decider](#extending-in-blueprint) that reads the ally's health. **Get Highest Scored Entity** with the Friendly filter returns the ally to heal next.
+
+### Changing Behavior Mid-Fight
+
+Make a second System Info, for example a *Coward* one that scores enemies only by distance and damage taken. When the AI's health drops low, call **Apply System Info** with it, and use the highest scored hostile as the enemy to run from. To change only one thing, like adding a *Revenge* score type after an ally dies, call **Add Always Granted Score Type** instead; nothing restarts.
+
+---
+
 ## Setup
 
 1. Enable the **Perception Scorer System** plugin. It needs the **Modular Gameplay** plugin, which is enabled with it.
 2. Open your AI controller and make sure it has an **AI Perception** component.
 3. Add the **Perception Scorer System** component to the same AI controller.
 4. Create your score types: right click in the Content Browser, **Miscellaneous → Data Asset**, and pick **Perception Score Type**.
-5. Add the score types every actor should have to **Always Granted Perception Score Types** on the component.
+5. Create a **System Info** the same way: **Miscellaneous → Data Asset**, and pick **Perception Scorer System Info**.
+6. In the System Info, add the score types every actor should have to **Always Granted Perception Score Types**, and fill in the other [settings](#system-info-settings).
+7. On the component, pick your asset as **System Info**.
 
-The component finds the AI Perception component on begin play and starts updating the scores. It runs on the server only, like the AI controller.
+The component reads its System Info on begin play, finds the AI Perception component and starts updating the scores. It runs on the server only, like the AI controller.
 
-### Component Settings
+:::tip One System Info per type of AI
+Make a System Info for each kind of AI, for example melee, ranged, support or coward, and give each AI controller the one it needs. AIs that share an asset share its settings.
+:::
+
+### System Info Settings
+
+**System Info** is the only setting on the component. Without one, the defaults below are used. To change settings at runtime, see [Changing Settings at Runtime](#changing-settings-at-runtime).
 
 | Setting | What it does |
 | --- | --- |
 | **Perception Score Update Interval** | Seconds between score updates. Default 0.5. |
-| **Pending Score Lifetime** | How long a score added for a not yet perceived actor is kept. 0 ignores such scores. |
-| **Always Granted Perception Score Types** | Score types every scored entity has. They cannot be removed from an entity, but the list can be changed at runtime. |
+| **Pending Score Lifetime** | How long a score added for a not yet perceived actor is kept. Default 0.5; 0 ignores such scores. AI Perception takes a few frames to notice an actor, for example one that just hit the AI from behind; this keeps its score until then. |
+| **Always Granted Perception Score Types** | Score types every scored entity has, for example *Distance*. They cannot be removed from an entity, but the list can be changed at runtime. |
 | **Entity Filter** | Optional. When empty, every perceived actor is scored. |
 | **Team Attitude Decider** | Optional. When empty, the AI controller's *Get Team Attitude Towards* is used. |
-| **Score Listeners** | Optional. Turn events in the world into scores. See [Score Listeners](#score-listeners). |
-| **Highest Score Switch Margin** | How much higher another score must be to take the lead, overall and within each team attitude. 0.1 means 10% higher. |
+| **Score Listeners** | Optional. Turn events of the AI or the world into scores. See [Score Listeners](#score-listeners). |
+| **Entity Listeners** | Optional. Turn events of each scored actor into scores. See [Entity Listeners](#entity-listeners). |
+| **Highest Score Switch Margin** | How much higher another score must be to take the lead, overall and within each team attitude. 0.1 means 10% higher. Default 0: any higher score takes the lead. |
 
 ---
 
@@ -112,7 +179,7 @@ Sight only reports changes, so its stimulus keeps aging while an actor stays in 
 | **Multiple Entity Filters** | An actor is only scored when it passes every filter in the list. |
 
 :::note Keep them stateless
-One decider, weight or filter instance lives in an asset and is shared by every AI. Only read values in them; don't store state. Score listeners are the exception: every AI has its own copy.
+One decider, weight, filter or team attitude decider instance lives in an asset and is shared by every AI that uses it. Only read values in them; don't store state. Listeners are the exception: every AI has its own copy of each score listener, and every scored actor its own copy of each entity listener.
 :::
 
 ---
@@ -127,9 +194,26 @@ Call **Add Score** with an actor, a score type and a value, for example when the
 - If the actor is not perceived yet, the score is kept for *Pending Score Lifetime* and applied once it is.
 - **Remove Score** removes a score type from an actor. Always granted types cannot be removed.
 
-### Always Granted Types at Runtime
+### Changing Settings at Runtime
 
-These run on the server only.
+Every setting of the System Info can be changed while the game runs, for example when an AI gets scared and should start scoring differently. These run on the server only and never change the asset itself.
+
+**Apply System Info** swaps all settings at once to another asset. The component restarts: every entry is dropped (*On Scored Entity Removed* fires for each), the listeners stop, the new settings are applied, and everything starts again.
+
+To change one setting without a restart, use its setter. Each has a matching getter.
+
+| Function | What it does |
+| --- | --- |
+| **Set Perception Score Update Interval** | At least 1/60 of a second. Restarts the update timer. |
+| **Set Pending Score Lifetime** | Scores already waiting keep their old lifetime. |
+| **Set Always Granted Score Types** | Replaces the list: removed types are dropped from the entities, new ones are granted, starting at 0. |
+| **Set Entity Filter** | The current entries are checked against the new filter at once. Empty scores every perceived actor. |
+| **Set Team Attitude Decider** | Attitudes are evaluated again on the next update. Empty uses the AI controller. |
+| **Set Score Listeners** | Stops the current score listeners and starts copies of the new ones. They hear about the current entries through *On Entity Added*. |
+| **Set Entity Listeners** | Stops every entity listener copy and starts copies of the new ones for the current entries. |
+| **Set Highest Score Switch Margin** | Used from the next check of the highest scored actor. |
+
+To change one always granted type instead of the whole list:
 
 | Function | What it does |
 | --- | --- |
@@ -162,14 +246,20 @@ A typical AI binds **On Highest Scored Entity By Attitude Changed** and sets its
 
 ## Score Listeners
 
-Score deciders update scores on every timer update. **Score listeners** react the moment something happens instead: damage taken, an enemy winding up an attack, an enemy starting to block.
+Score deciders update scores on every timer update. Listeners react the moment something happens instead: damage taken, an enemy winding up an attack, an enemy starting to block.
 
-The plugin doesn't know how your game reports these events. A listener is a class you derive from **Perception Scorer Score Listener** and bind to whatever your game uses. Add your listeners to **Score Listeners** on the component. Every AI gets its own copy, so a listener can keep its bindings.
+The plugin doesn't know how your game reports these events, so you write the listeners and bind them to whatever your game uses. There are two kinds:
 
-There are two ways to listen:
+| Listener | Listens to | Copies |
+| --- | --- | --- |
+| **Score Listener** | The AI itself or the world, for example the AI's pawn taking damage. | One per AI. |
+| **Entity Listener** | One scored actor, for example that enemy winding up an attack. See [Entity Listeners](#entity-listeners). | One per scored actor. |
 
-- **On the AI itself:** bind to the controlled pawn in **On Pawn Changed**, for example to its damage events.
-- **On each scored entity:** bind in **On Entity Added** and unbind in **On Entity Removed**, for example to an enemy's attack windup.
+A **score listener** is a class you derive from **Perception Scorer Score Listener**. Add your listeners to **Score Listeners** in the System Info. Every AI gets its own copy, so a listener can keep its bindings. Bind to the controlled pawn in **On Pawn Changed**, for example to its damage events.
+
+:::tip Listening to each scored actor
+A score listener also hears **On Entity Added** and **On Entity Removed**, but then has to keep track of every actor itself. An [entity listener](#entity-listeners) is simpler: it always knows its one actor.
+:::
 
 ### Events
 
@@ -194,6 +284,32 @@ For example, a damage listener binds to the pawn's damage event in *On Pawn Chan
 
 ---
 
+## Entity Listeners
+
+An **entity listener** watches one scored actor and turns what it does into scores. Use it for anything about that actor that matters to the AI: an enemy winding up an attack, casting a spell, starting to block.
+
+Derive a class from **Perception Scorer Entity Listener** and add it to **Entity Listeners** in the System Info. The one in the asset is a template: when an actor gets a scored entry, it gets its own copy, which lives as long as the entry. So the copy always knows its actor, also inside the callbacks of async nodes, and can keep state about it.
+
+### Events
+
+| Event | When it is called |
+| --- | --- |
+| **On Start Listening** | The actor got its scored entry. Bind to the actor's events here. |
+| **On Stop Listening** | The actor lost its entry, or the component stopped. Unbind everything here. The actor is empty when it was destroyed, and scores can no longer be added. |
+| **On Pawn Changed** | The AI controller possesses another pawn, and right after *On Start Listening* if it already has one. Either pawn can be empty. |
+
+### Helpers
+
+| Function | What it does |
+| --- | --- |
+| **Get Target Actor** | The scored actor this copy listens to. |
+| **Get Scorer**, **Get Owner AI Controller**, **Get Controlled Pawn** | Quick access to the AI. |
+| **Add Score**, **Remove Score** | Add to or remove a score of the target actor. No actor to pass. Does nothing once the listener has stopped. |
+
+For example, an attack windup listener binds to the enemy's *On Attack Windup* event in **On Start Listening**. When the enemy winds up, it calls **Add Score** with an *Incoming Attack* score type that decays quickly, so the AI turns to face the enemy that is about to hit it.
+
+---
+
 ## Extending in Blueprint
 
 Create a Blueprint class from any of these and override its function:
@@ -205,6 +321,7 @@ Create a Blueprint class from any of these and override its function:
 | **Perception Scorer Entity Filter** | *Can Score Actor*: return false to leave the actor out. |
 | **Perception Scorer Team Attitude Decider** | *Get Team Attitude*: return Friendly, Neutral or Hostile. |
 | **Perception Scorer Score Listener** | Its [events](#score-listeners): bind to your game's events and call *Add Score*. |
+| **Perception Scorer Entity Listener** | Its [events](#entity-listeners): bind to the target actor's events and call *Add Score*. |
 
 ---
 
