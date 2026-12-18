@@ -33,7 +33,7 @@ Every value is string: `"true"`, `"2"`, `"0.75", "SomeStructValue`. in this plug
 That is because, every saved setting is stored as a string on some .ini file anyway, so every save-able value can be converted to a string.
 :::
 
-This is the finished `BPGS_VSync` from the [Example Project](./Example-Project.md). Drag to move around, scroll to zoom.
+This is the finished `BPGS_VSync` from the [Example Project](./Example-Project.md). Drag to move around. Ctrl + scroll (or pinch) to zoom.
 
 ```blueprint
 Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_0" ExportPath="/Script/BlueprintGraph.K2Node_Event'/_GF_MUS_ModularGameSettings/UI/GameUserSettings/Blueprints/BPGS_VSync.BPGS_VSync:EventGraph.K2Node_Event_0'"

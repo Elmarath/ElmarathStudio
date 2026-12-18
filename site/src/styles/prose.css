@@ -170,3 +170,14 @@ html.viewer-open { overflow: hidden; }
 .prose figure.blueprint pre.blueprint-source { margin: 0; padding: 12px 14px; max-height: 8.5em; overflow: auto; font: 12px/1.5 var(--mono); color: var(--text-3); white-space: pre; }
 .prose figure.blueprint[data-drawn] pre.blueprint-source { display: none; }
 .prose figure.blueprint ueb-blueprint { --ueb-height: 480px; display: block; }
+
+.prose figure.blueprint { position: relative; }
+.prose figure.blueprint .blueprint-tools { display: flex; align-items: center; gap: 2px; }
+.prose figure.blueprint:not([data-drawn]) [data-bp-action] { display: none; }
+.prose figure.blueprint ueb-blueprint { cursor: grab; }
+.prose figure.blueprint ueb-blueprint.panning { cursor: grabbing; }
+.prose figure.blueprint .blueprint-hint { position: absolute; inset: 0 0 auto 0; margin: 0; padding: 8px; text-align: center; font: 12px/1.4 var(--mono); color: #fff; background: rgb(0 0 0 / 0.6); pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 5; }
+.prose figure.blueprint[data-hint] .blueprint-hint { opacity: 1; }
+.prose figure.blueprint:not([data-drawn]) .blueprint-hint { display: none; }
+.prose figure.blueprint:fullscreen { display: flex; flex-direction: column; margin: 0; border-radius: 0; background: var(--code-bg); }
+.prose figure.blueprint:fullscreen ueb-blueprint { --ueb-height: calc(100vh - 34px); flex: 1; }

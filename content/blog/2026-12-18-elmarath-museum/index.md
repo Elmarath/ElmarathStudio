@@ -59,7 +59,7 @@ list shows exactly the museums that are turned on.
 The list is filled by a view model, `VM_ElmarathMuseums`. When the museum panel opens, it asks the
 Asset Manager for the ids of all `PDA_Elmarath_MuseumInfo` assets, loads them, and `SetMuseumInfos`
 turns each one into a `VM_MuseumEntry` view model for the list. Here is the graph, as it is in the
-project. You can drag it around and zoom.
+project. Drag to move around, and use Ctrl + scroll (or pinch) to zoom.
 
 ```blueprint
 Begin Object Class=/Script/BlueprintGraph.K2Node_FunctionEntry Name="K2Node_FunctionEntry_0" ExportPath="/Script/BlueprintGraph.K2Node_FunctionEntry'/Game/UI/Game/Panels/ElmarathMuseums/VM_ElmarathMuseums.VM_ElmarathMuseums:SetMuseumInfos.K2Node_FunctionEntry_0'"

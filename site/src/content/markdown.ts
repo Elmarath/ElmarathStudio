@@ -182,7 +182,7 @@ function sitePlugin(options: Options, state: { headings: Heading[]; mermaid: boo
           state.blueprint = true;
           parent.children[index] = raw(
             `<figure class="blueprint" data-blueprint><pre class="blueprint-source" tabindex="0">${escapeHtml(toString(code).trim())}</pre>` +
-              `<figcaption><span>Blueprint</span><button type="button" class="code-copy" data-copy aria-label="Copy Blueprint nodes">${iconSvg('copy')}<span>Copy</span></button></figcaption></figure>`,
+              `<figcaption><span>Blueprint</span><span class="blueprint-tools"><button type="button" class="code-copy" data-bp-action="reset">Reset</button><button type="button" class="code-copy" data-bp-action="fullscreen">Fullscreen</button><button type="button" class="code-copy" data-copy aria-label="Copy Blueprint nodes">${iconSvg('copy')}<span>Copy</span></button></span></figcaption><p class="blueprint-hint">Drag to move. Ctrl + scroll or pinch to zoom.</p></figure>`,
           );
           return SKIP;
         }

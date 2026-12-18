@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Recipes
 
-Each recipe stands on its own. Graphs are from the [Example Project](./Example-Project.md). Drag to move around, scroll to zoom.
+Each recipe stands on its own. Graphs are from the [Example Project](./Example-Project.md). Drag to move around. Ctrl + scroll (or pinch) to zoom.
 
 ## Disable a Setting Based on Another
 
