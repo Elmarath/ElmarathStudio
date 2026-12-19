@@ -181,3 +181,8 @@ html.viewer-open { overflow: hidden; }
 .prose figure.blueprint:not([data-drawn]) .blueprint-hint { display: none; }
 .prose figure.blueprint:fullscreen { display: flex; flex-direction: column; margin: 0; border-radius: 0; background: var(--code-bg); }
 .prose figure.blueprint:fullscreen ueb-blueprint { --ueb-height: calc(100vh - 34px); flex: 1; }
+/* Safari doesn't paint the viewer's wires: it hides them (visibility: hidden on the link, visible again on
+   the path copy), which Safari ignores. Keep them visible and let pointer-events do what that was for. */
+.prose figure.blueprint ueb-link { visibility: visible; pointer-events: none; }
+.prose figure.blueprint ueb-link > svg { pointer-events: none; }
+.prose figure.blueprint ueb-link .ueb-link-area { pointer-events: all; }

@@ -8,7 +8,7 @@
 interface Viewer extends HTMLElement {
   scrollDelta(x: number, y: number, smooth?: boolean): void;
   setFocused(value?: boolean): void;
-  template?: { centerContentInViewport(smooth: boolean): void };
+  template?: { centerContentInViewport(smooth: boolean): void; viewportSize: number[]; viewportElement?: HTMLElement };
 }
 
 function mount(figure: HTMLElement) {
@@ -26,7 +26,17 @@ function mount(figure: HTMLElement) {
   figure.dataset.drawn = '';
 
   // The nodes are placed a moment after the element starts; then frame them.
-  const frame = () => graph.template?.centerContentInViewport(false);
+  const frame = () => {
+    const t = graph.template;
+    // Safari can't report the viewer's size the way the library asks (devicePixelContentBoxSize),
+    // so it would centre on an empty viewport. Give it the size.
+    if (t?.viewportElement && !('devicePixelContentBoxSize' in ResizeObserverEntry.prototype)) {
+      const box = t.viewportElement.getBoundingClientRect();
+      t.viewportSize[0] = box.width;
+      t.viewportSize[1] = box.height;
+    }
+    t?.centerContentInViewport(false);
+  };
   setTimeout(frame, 500);
   setTimeout(frame, 1500);
 
