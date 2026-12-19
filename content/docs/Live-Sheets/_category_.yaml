@@ -1,6 +1,6 @@
 label: "Live Sheets"
 position: 13
-summary: "Keep your game data in an online spreadsheet. Change a number or a text there and your game updates, without a new build."
+summary: "Keep your game data live. Pull it from a Google Sheet, a JSON address or your own API, and change it there without a new build."
 description: "Learn how to use Live Sheets!"
 thumbnail: thumbnail.png
 background: background.png

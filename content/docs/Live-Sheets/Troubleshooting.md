@@ -38,7 +38,7 @@ Every row needs a name. In a Google Sheet, fill the first column (or the **Row K
 The address must return a JSON **array** of objects, `[ {...}, {...} ]`. A single object, or a page of HTML, won't work.
 
 **The refresh seems to do nothing.**
-Only one refresh runs at a time. A new request while one is running shares it. If you wrote your own refresher, make sure it calls **Finish Refresh**, also on failure.
+Only one refresh runs at a time. A new request while one is running shares it. If you wrote your own refresher, make sure it calls **Finish Refresh**, also on failure, and that its web request has a timeout.
 
 ---
 
@@ -88,13 +88,13 @@ Two rows that get the same name can't both stay: the first one is kept and a war
 ## FAQ
 
 **Do I need to know C++?**
-No. Everything in the [Quick Start](./Quick-Start.md) and the [Recipes](./Recipes.md) is done with Blueprints and assets.
+No. Everything in the [Quick Start](./Quick-Start.md) and the [Recipes](./Recipes.md) is done with Blueprints and assets. A refresher for your own API can be a Blueprint too, if you have a way to make web requests there. Otherwise write that one class in C++. See [Bring Your Own API](./Extension-Points.md).
 
 **Can it write back to the sheet?**
 No. Live Sheets only reads.
 
 **Does the sheet need to be public?**
-A Google Sheet must be shared as *Anyone with the link can view*. A JSON address can be on any server your players can reach. Don't put secrets in either.
+A Google Sheet must be shared as *Anyone with the link can view*. A JSON address can be on any server your players can reach, without a login. A refresher of your own can sign in to your API. Whatever the game can read, a player can read, so don't send secrets.
 
 **Does the player need internet?**
 Only to refresh. Without it, the game uses the rows saved in the asset, or the last rows it downloaded.
@@ -114,8 +114,14 @@ Yes. Use one tab per table, and one Live Sheet per tab with its **Tab Name** set
 **Does it work in multiplayer?**
 Yes. Every machine downloads its own copy. For rules that must agree between players, let the server decide. See [Teams and Multiplayer](./Using-In-Your-Game.md#teams-and-multiplayer).
 
-**Can I use my own server with a login?**
-Yes, by writing your own refresher. See [Extension Points](./Extension-Points.md#a-refresher-of-your-own).
+**Can I use my own API, server or database?**
+Yes. Live Sheets is not tied to Google Sheets or JSON. Write a refresher of your own, in Blueprint or C++, and it works like the built-in ones, also for an API that needs a key or a login. See [Bring Your Own API](./Extension-Points.md#a-refresher-of-your-own).
+
+**Can my server push changes to the game, for example with a WebSocket?**
+The game asks, so a source can't push rows into it by itself. Keep the newest data in your refresher, and call **Update Sheet** when a message arrives. See [How Live Is It?](./Extension-Points.md#how-live-is-it).
+
+**Can I make my own manipulator or value type?**
+Yes, in Blueprint or C++. See [A Manipulator of Your Own](./Extension-Points.md#a-manipulator-of-your-own) and [A Value Type of Your Own](./Extension-Points.md#a-value-type-of-your-own).
 
 **Which platforms?**
-It uses Unreal's HTTP module, so it can run wherever that does. Test on the platforms you ship to.
+The built-in refreshers use Unreal's HTTP module, so they run wherever that does. A refresher of your own runs wherever its source works. Test on the platforms you ship to.

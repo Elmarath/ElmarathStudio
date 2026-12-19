@@ -4,14 +4,19 @@ sidebar_position: 4
 
 # Data Sources
 
-A **Refresher** downloads the rows. Live Sheets comes with two. Pick one in the Live Sheet, under **Sheet → Refresher**.
+A **Refresher** gets the rows. Live Sheets comes with two, and you can [write your own](./Extension-Points.md). Pick one in the Live Sheet, under **Sheet → Refresher**.
 
 | Refresher | Use it when |
 | --- | --- |
 | **Google Sheet Refresher** | Your team edits the data in Google Sheets. The easiest to start with. |
-| **JSON URL Refresher** | Your data is a JSON file on a web server, or comes from your own backend. |
+| **JSON URL Refresher** | Your data is a JSON file, or an open address of your own backend that answers with JSON. |
+| **Your own refresher** | Your data comes from your own API, a server that needs a login, a database or a file. See [Bring Your Own API](./Extension-Points.md). |
 
 You can change the refresher later. The rest of your setup stays the same.
+
+:::note The built-in refreshers send a plain request
+Both send a plain `GET`, with no login and no custom headers. If your API needs a key or a token, write a refresher of your own. It is a small class, in Blueprint or C++.
+:::
 
 ---
 
@@ -88,7 +93,7 @@ How JSON turns into cells:
 Write it as text with `;` between the items: `"Requires": "Quest.Key.Bronze;Quest.Key.Silver"`. Then read it with **StringList_Value** or **GameplayTagList_Value**.
 :::
 
-Where can the JSON live? On any server that answers a `GET`: a file on your website, GitHub Pages, a cloud storage bucket, or your own backend. You can try the plugin with our sample files:
+Where can the JSON live? On any server that answers a `GET`: a file on your website, GitHub Pages, a cloud storage bucket, or your own backend, as long as it needs no login. You can try the plugin with our sample files:
 
 - `https://elmarath.com/live-sheets/weapons.json`
 - `https://elmarath.com/live-sheets/events.json`
@@ -153,4 +158,4 @@ A row without a label gets an empty cell, so the **default value** of that colum
 ## Next
 
 - [Use It In Your Game](./Using-In-Your-Game.md)
-- [Extension Points](./Extension-Points.md): write a data source or a reshaping step of your own.
+- [Bring Your Own API](./Extension-Points.md): connect your own server, or write a reshaping step or a value type of your own.

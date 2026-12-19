@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 6
 ---
 
 # Use It In Your Game
@@ -8,7 +8,7 @@ The [Quick Start](./Quick-Start.md) reads one value. This page is the plan for u
 
 ```mermaid
 flowchart LR
-    A["Designers edit<br/>the sheet"] --> B["Live Sheet asset<br/>(setup + saved rows)"]
+    A["Your data source<br/>(sheet, JSON or your API)"] --> B["Live Sheet asset<br/>(setup + saved rows)"]
     B --> C["Live Sheet Subsystem<br/>(running copy, refreshes)"]
     C --> D["Your game data functions<br/>(one place that reads cells)"]
     D --> E["UI and gameplay"]
@@ -21,7 +21,7 @@ flowchart LR
 | Good fit | Not a good fit |
 | --- | --- |
 | Numbers designers keep tuning: damage, health, prices | The player's progress. Use a Save Game. |
-| Texts: tips, descriptions, announcements | Secrets, keys, private data. Sheets are read from a public link. |
+| Texts: tips, descriptions, announcements | Secrets, keys, private data. Whatever the game can read, a player can read. |
 | Event and sale settings with an on/off switch | Data with lists inside lists. Tables are flat. |
 | Lists that grow: news, shop items, quests | Anything that has no safe fallback if the data is wrong. |
 
@@ -117,7 +117,7 @@ Nodes to copy: function inputs **Weapon Name** (String) → **Get Live Sheet Sub
 Why do it this way?
 
 - The rest of your game doesn't know that sheets exist. If a column is renamed, you fix **one** function.
-- You can swap the data source later (Google Sheet today, your own server tomorrow) without touching gameplay.
+- You can swap the data source later (Google Sheet today, [your own API](./Extension-Points.md) tomorrow) without touching gameplay.
 - Every read has a safe fallback, in one place.
 
 ### Don't read every frame
@@ -185,7 +185,7 @@ Before you ship, try to break it:
 
 ## Before You Ship
 
-- [ ] The Google Sheet is shared as **Anyone with the link → Viewer**, and holds no secrets.
+- [ ] Your data source can be reached by every player, and holds no secrets. A Google Sheet is shared as **Anyone with the link → Viewer**. An API of your own only gives out what a player may see.
 - [ ] Every Live Sheet: **Refresh Now**, then **save**.
 - [ ] Every column you read has a **type**.
 - [ ] Every read has a **safe default** for a missing row.

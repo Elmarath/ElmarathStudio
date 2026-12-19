@@ -105,6 +105,18 @@ The first row of the tab holds the column names. The sheet must be shared as *An
 | **Row Key Field** | The field that holds the row name. Default `Name`. An object without it is skipped. |
 | **Timeout Seconds** | How long to wait for the server. Default 30. |
 
+Both send a plain `GET` with no login and no custom headers.
+
+### Your Own Refresher
+
+Extend **Live Sheet Refresher** in Blueprint or C++. It shows up in the same **Refresher** dropdown. See [Bring Your Own API](./Extension-Points.md).
+
+| Member | Description |
+| --- | --- |
+| **Refresh** (event) | Override it. Start getting the rows. |
+| **Finish Refresh** (function) | Call it when you are done, also on failure. Takes **Success**, **Rows** and a **Message**. |
+| **Rows** | A map of row name to **Live Sheet Row**. A **Live Sheet Row** holds a map of column name to cell text. |
+
 ---
 
 ## Manipulators
@@ -118,6 +130,8 @@ The first row of the tab holds the column names. The sheet must be shared as *An
 | | **Entry Separator** | The text between two pairs. Default ` / `. |
 | | **Pair Separator** | The text between the label and the number. Default `_`. The last one in a pair counts. |
 | **Multiple Manipulators** | **Manipulators** | A group that runs as one step. A group may hold other groups. |
+
+To make your own, extend **Live Sheet Manipulator** in Blueprint or C++ and override **Manipulate**. See [Bring Your Own API](./Extension-Points.md#a-manipulator-of-your-own).
 
 ---
 
@@ -140,6 +154,8 @@ Pick them as the **Default Value** type of a column, or as the **Value Class** o
 
 Integer, Float and Vector columns have no **Value Map**, because Unreal reads them itself.
 
+To make your own type, extend **Live Sheet Value** in Blueprint or C++, add a **Value** variable and override **Set From Text**. See [Bring Your Own API](./Extension-Points.md#a-value-type-of-your-own).
+
 ---
 
 ## Good to Know
@@ -149,5 +165,5 @@ Integer, Float and Vector columns have no **Value Map**, because Unreal reads th
 | **Log category** | `LogLiveSheets` |
 | **Engine version** | Unreal Engine 5.9 |
 | **Modules** | `LiveSheets` (runtime) and `LiveSheetsEditor` (editor only) |
-| **Network** | Uses the engine's HTTP module. The plugin never writes to your sheet or server. |
+| **Network** | The built-in refreshers use the engine's HTTP module. A refresher of your own can use any source. The plugin never writes to your sheet or server. |
 | **User agent** | Requests send a plain `LiveSheets` user agent, so your project name is not sent to the server. |

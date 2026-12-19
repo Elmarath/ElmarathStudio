@@ -138,9 +138,11 @@ Nodes to copy: **Get Live Sheet Subsystem** → **Update Sheet** (Sheet Asset `L
 
 ---
 
-## 8. Use Your Own Google Sheet
+## 8. Use Your Own Data
 
 Ready for your own data? Swap the data source. Nothing else changes.
+
+### A Google Sheet
 
 1. Make a Google Sheet. Put the **column names in the first row** and one item per row below it. The first column is the row name.
 2. Click **Share** and set it to **Anyone with the link → Viewer**.
@@ -152,7 +154,11 @@ Ready for your own data? Swap the data source. Nothing else changes.
 | Pistol | 12 | 6.5 |
 | Rifle | 22 | 9 |
 
-More about both data sources in [Data Sources](./Data-Sources.md).
+### Your Own API
+
+Live Sheets is not only for Google Sheets and JSON files. If your data lives on your own server, behind a login or in a database, write a small **refresher** for it, in Blueprint or C++. Pick it in the **Refresher** dropdown, and your Blueprints keep reading values the same way. See [Bring Your Own API](./Extension-Points.md).
+
+More about the data sources in [Data Sources](./Data-Sources.md).
 
 ---
 

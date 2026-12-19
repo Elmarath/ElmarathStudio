@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 7
 ---
 
 # Recipes
@@ -156,6 +156,31 @@ Integer, Float and Vector columns are read with Unreal's own conversion, so they
 
 ---
 
+## Read Your Own API
+
+**Goal:** Show the offers that your own server hands out, and change them without a new build.
+
+1. Write a **Live Sheet Refresher** in Blueprint or C++. It asks your API and turns the answer into rows. See [A Refresher of Your Own](./Extension-Points.md#a-refresher-of-your-own).
+2. Make a Live Sheet, and pick your refresher in the **Refresher** dropdown. Fill in its address and key.
+3. Click **Refresh Now**. The Preview shows what your API sent, as rows and columns.
+4. Give the columns a type, and read them with **Get Value**, like in every other recipe.
+
+Say your API answers with one item for every offer:
+
+```json
+[ { "id": "SummerSale", "title": "Summer Sale", "discount": 25, "active": true } ]
+```
+
+Your refresher turns it into a row named `SummerSale`:
+
+| Name | title | discount | active |
+| --- | --- | --- | --- |
+| SummerSale | Summer Sale | 25 | TRUE |
+
+Your UI and gameplay can't tell whether the rows came from a Google Sheet or from your server. You can start with a sheet and move to your API later without touching them.
+
+---
+
 ## Refresh With a Button
 
 **Goal:** A **Refresh** button that tells the player if it worked.
@@ -175,3 +200,5 @@ Nodes to copy: **On Clicked** → **Set Is Enabled** (false) → **Get Live Shee
 - **Dialogue and text:** one row per line, with the text in a **String_Value** column.
 - **Spawn tables:** one row per enemy, with a **SoftObject_Value** column holding the asset path.
 - **Difficulty settings:** one row per difficulty with multipliers in **Float_Value** columns.
+- **Server-driven offers:** your own API hands out today's offers, one row for every offer.
+- **Server settings and flags:** your backend answers with the settings that are on right now, and your game follows when they change.

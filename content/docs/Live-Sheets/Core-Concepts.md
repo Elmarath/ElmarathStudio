@@ -10,7 +10,7 @@ Five short ideas. Once you know them, the rest of the plugin is easy to guess.
 
 ## Rows, Columns and Cells
 
-A sheet is a table.
+A sheet is a table. Where it comes from, a Google Sheet, a JSON address or your own API, doesn't matter to the rest of the plugin.
 
 | Name | Damage | FireRate |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ To read a cell you always give the **row name** and the **column name**. *"Rifle
 
 ## Cells Are Text First
 
-The plugin stores every cell as text: `"22"`, `"TRUE"`, `"#F8D33F"`, `"Quest.Item.Rope"`.
+The plugin stores every cell as text: `"22"`, `"TRUE"`, `"#F8D33F"`, `"Quest.Item.Rope"`. That includes data from your own API: a refresher hands over text, and the plugin converts it when you read it.
 
 When you read a cell, you say **what type you want**, and the plugin converts it for you. That is the **Value Class** on the **Get Value** node.
 
@@ -50,7 +50,7 @@ When you read a cell, you say **what type you want**, and the plugin converts it
 
 The result of **Get Value** is a small **value object**. Read its **Value** variable to get the data.
 
-All of them are listed in the [Reference](./Reference.md#value-types).
+All of them are listed in the [Reference](./Reference.md#value-types). Need a type that isn't here, like a percent or a time span? [Make your own](./Extension-Points.md#a-value-type-of-your-own).
 
 ---
 
@@ -100,7 +100,7 @@ The subsystem lives as long as the game (it is a **Game Instance Subsystem**), s
 
 A **refresh** asks the data source for new rows. This is what happens:
 
-1. The **Refresher** downloads the data. This takes a moment, so the game keeps running.
+1. The **Refresher** fetches the data from its source: a web address, your own server, anything. This takes a moment, so the game keeps running.
 2. The **Manipulators** reshape the rows, if you added any.
 3. The rows **replace** the old ones. Then the **On Refreshed** events fire.
 
@@ -111,6 +111,7 @@ A few things to remember:
 - **A refresh takes time.** Don't read the new data on the next node after **Update Sheet**. Wait for its **On Updated** event.
 - **One at a time.** Asking for a refresh while one is running does nothing new. Every caller gets told when that refresh ends.
 - **Every refresh replaces everything.** There are no partial updates.
+- **The game asks, the source doesn't push.** A refresh starts on the Auto Refresh timer or when you call **Update Sheet**. See [How Live Is It?](./Extension-Points.md#how-live-is-it) if your source pushes data.
 
 ---
 
@@ -132,4 +133,5 @@ Auto refresh does not start when the game starts. It starts when something first
 ## Next
 
 - [Data Sources](./Data-Sources.md): set up Google Sheet and JSON, and reshape the rows.
+- [Bring Your Own API](./Extension-Points.md): connect your own server.
 - [Use It In Your Game](./Using-In-Your-Game.md): put it all together in a real project.
