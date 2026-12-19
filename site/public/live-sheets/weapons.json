@@ -1,0 +1,6 @@
+[
+  { "Name": "Pistol", "Damage": 12, "FireRate": 6.5, "ReloadSeconds": 1.4, "Magazine": 12 },
+  { "Name": "Rifle", "Damage": 22, "FireRate": 9, "ReloadSeconds": 2.1, "Magazine": 30 },
+  { "Name": "Shotgun", "Damage": 70, "FireRate": 1.2, "ReloadSeconds": 2.8, "Magazine": 6 },
+  { "Name": "Sniper", "Damage": 120, "FireRate": 0.8, "ReloadSeconds": 3.2, "Magazine": 5 }
+]

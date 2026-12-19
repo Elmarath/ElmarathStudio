@@ -1,0 +1,5 @@
+[
+  { "Name": "OpenTheVault", "Title": "Open the Vault", "Description": "Bring the bronze and silver keys.", "Requires": "Quest.Key.Bronze;Quest.Key.Silver", "Reward": "Reward.Gold" },
+  { "Name": "CrossTheBridge", "Title": "Cross the Bridge", "Description": "Only a rope is needed.", "Requires": "Quest.Item.Rope", "Reward": "Reward.Silver" },
+  { "Name": "WakeTheGolem", "Title": "Wake the Golem", "Description": "Bring the crystal and talk to the elder first.", "Requires": "Quest.Item.Crystal;Quest.Talked.Elder", "Reward": "Reward.Gold" }
+]

@@ -37,6 +37,13 @@
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 
+# The sample data the Live Sheets demos read: short cache, so an edit shows up quickly.
+[[headers]]
+  for = "/live-sheets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=60"
+    Access-Control-Allow-Origin = "*"
+
 # The website editor (/admin, see site/README.md): kept out of search results.
 [[headers]]
   for = "/admin*"
