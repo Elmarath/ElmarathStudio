@@ -69,6 +69,19 @@ for await (const file of walk(join(repo, 'content'))) {
 await pool(tasks);
 for (const key of Object.keys(manifest)) if (!seen.has(key)) delete manifest[key];
 
+// Plugin thumbnails also as PNG, for tools that can't read WebP (Unreal's image
+// download): /media/docs/<Plugin-Folder>/thumbnail.png, always at that address.
+let pngs = 0;
+for await (const file of walk(join(repo, 'content', 'docs'))) {
+  const key = relative(repo, file).split('\\').join('/');
+  if (!/^content\/docs\/[^/]+\/thumbnail\.(png|jpe?g|webp)$/i.test(key)) continue;
+  const out = join(pub, 'media', key.slice('content/'.length).replace(/\.[^.]+$/, '.png'));
+  if (await fresh(out, file)) continue;
+  await mkdir(dirname(out), { recursive: true });
+  await sharp(file).png({ compressionLevel: 9 }).toFile(out);
+  pngs++;
+}
+
 // --- 2. Baked effects --------------------------------------------------------
 
 // The showreel glow, made the way unrealengine.com makes it: the clip's still

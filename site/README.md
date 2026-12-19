@@ -29,6 +29,8 @@ Nothing to register: drop a file in `../content` and it's on the site.
 - **Images:** put them next to the Markdown and link them relatively (`![Alt](./img/shot.png)`).
   They're converted to WebP at several widths automatically, sized (no layout jumps), lazy-loaded,
   and open full size on click. GIFs stay animated, but use a clip instead (below).
+  Each plugin's `thumbnail.*` is also published as a PNG at `/media/docs/<Plugin-Folder>/thumbnail.png`,
+  for tools that can't read WebP (like Unreal's image download).
 - **Looping clips (instead of GIFs):** export from your editor, then make a small silent clip next to
   the Markdown (needs ffmpeg once: `brew install ffmpeg`):
 
