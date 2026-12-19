@@ -110,6 +110,10 @@ Don't scatter **Get Value** nodes over your whole project. Make **one Blueprint 
 
 Inside each function: **Get Live Sheet Subsystem → Get Sheet Data → Get Value → Is Valid? → Value**. If the value is not valid, return a safe default.
 
+Here is a real one from the museum: one **Get Value** for every column, each with its own **Value Class**.
+
+![Four Get Value nodes reading the Friendly Name, Category, Version and Description columns of one row](./img/LS_GetValue.png)
+
 :::info Blueprint placeholder: BFL_GameData › Get Weapon Damage
 Nodes to copy: function inputs **Weapon Name** (String) → **Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Weapons`) → **Get Value** (Row = Weapon Name, Column `Damage`, Value Class `Integer_Value`) → **Is Valid** → **Branch**: true returns **Value**, false returns `0`.
 :::
@@ -134,6 +138,10 @@ If a banner or a stat is on screen when new rows arrive, update it. There are tw
 | --- | --- | --- |
 | **On Sheet Updated** | The **Live Sheet Subsystem**. It gives you the *Sheet Asset* and the *Sheet Data*. | **Any** sheet got fresh rows, from any refresh. |
 | **On Updated** | The **Update Sheet** node. | The refresh *you* asked for is done. It also tells you if it **failed**. |
+
+This is **Update Sheet** with its **On Updated** pin wired to a custom event. The event receives the *Sheet Data*, the *Sheet Asset* and a *Success* flag.
+
+![The Update Sheet node with its On Updated pin wired to a custom event](./img/LS_UpdateSheet.png)
 
 For a widget that must always be current, use **On Sheet Updated**:
 

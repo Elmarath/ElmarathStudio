@@ -34,7 +34,7 @@ Both send a plain `GET`, with no login and no custom headers. If your API needs 
 | WeekendEvent | Double XP Weekend | TRUE | #F8D33F |
 | SummerSale | Summer Sale | FALSE | #3FB8F8 |
 
-![SCREENSHOT: A Google Sheet with the column names in the first row](./img/LS_GoogleSheetLayout.png)
+![A Google Sheet with the column names in the first row and one row for every item](./img/LS_GoogleSheetLayout.webp)
 
 ### 2. Share it
 
@@ -55,7 +55,7 @@ Anyone who has the link can read the sheet. Never put passwords, keys or private
 | **Row Key Column** | The column that holds the row names. Empty uses the first column. |
 | **Timeout Seconds** | How long to wait for Google. After that the refresh fails and the old rows are kept. |
 
-![SCREENSHOT: The Google Sheet Refresher settings filled in](./img/LS_GoogleRefresher.png)
+![The Google Sheet Refresher settings: Sheet Link, Tab Name, Row Key Column and Timeout Seconds](./img/LS_GoogleRefresher.png)
 
 Click **Refresh Now**. If it works, the Preview fills with your rows.
 

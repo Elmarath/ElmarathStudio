@@ -43,7 +43,7 @@ A Live Sheet is the asset that stands for one table.
 3. Set **Url** to `https://elmarath.com/live-sheets/weapons.json`.
 4. Leave **Row Key Field** as `Name`. That is the field that holds the name of each row.
 
-![SCREENSHOT: The Live Sheet details with JSON URL Refresher picked and the Url filled in](./img/LS_PickRefresher.png)
+![The Refresher dropdown in the Live Sheet details, listing None, Google Sheet Refresher and JSON URL Refresher](./img/LS_PickRefresher.webp)
 
 ---
 
@@ -53,7 +53,7 @@ A Live Sheet is the asset that stands for one table.
 2. A green message says *Live Sheet refreshed*. Rows appear in **Preview**.
 3. **Save the asset.** The rows are saved with it.
 
-![SCREENSHOT: The Refresh Now button, the green notification and the Preview filled with the four weapons](./img/LS_RefreshNow.png)
+![The Refresh Now button, the green Live Sheet refreshed message and the Preview filled with rows](./img/LS_RefreshNow.webp)
 
 :::tip Why save?
 The saved rows are the **starting data** of your game. If the player has no internet, the game still has numbers to use. See [Use It In Your Game](./Using-In-Your-Game.md#4-save-a-copy-in-the-asset).

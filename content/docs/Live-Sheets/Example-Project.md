@@ -6,7 +6,7 @@ sidebar_position: 8
 
 Open a finished demo and take it apart. The Live Sheets museum in the Elmarath Museum has four ready-made Live Sheets and a news carousel that reads one of them.
 
-![SCREENSHOT: The Live Sheets demo level in the Elmarath Museum, showing the demo panel with its tabs](./img/LS_ExampleProject.png)
+![The Live Sheet Updates tab of the demo panel in the Elmarath Museum, showing one card of the plugin list](./img/LS_ExampleProject.webp)
 
 The example lives in the **Elmarath Museum**, an Unreal Engine project with one small demo level for each Elmarath plugin.
 

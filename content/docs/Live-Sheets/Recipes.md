@@ -104,7 +104,7 @@ A tag that doesn't exist cannot be read. If you click **Refresh Now** first, tho
 3. In your widget, call **Get Row Names**, then **For Each Loop**. For every row, create one item widget and fill it with **Get Value** (String_Value).
 4. For an **Open Link** button, use **Launch URL** with the `Link` text.
 
-![SCREENSHOT: A news carousel in the game with one slide for every row of the sheet](./img/LS_RecipeNews.png)
+![A news carousel in the game with one card for every row of the sheet](./img/LS_RecipeNews.webp)
 
 :::info Blueprint placeholder: WBP_NewsList › Build List
 Nodes to copy: **Event Construct** → **Get Live Sheet Subsystem** → **Get Sheet Data** → **Get Row Names** → **For Each Loop** → **Get Value** `Title`, `Description` (String_Value) and `Version` (Float_Value) → **Create Widget** (WBP_NewsItem) → set its values → **Add Child** to the list.
