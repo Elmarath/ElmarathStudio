@@ -6,11 +6,15 @@ sidebar_position: 2
 
 Build a settings menu with one setting: a **VSync** toggle. It takes about ten minutes and needs no C++.
 
+:::warning
+Please not that this is only a C++ only plugin. It is very easy to create and bind that setting's events to a widget in the editor, but the widget is your own to make or the panel that you display those widgets.
+
+But ofcourse this plugin comes with a sample project that you can download and see how a setting widget gets made (Or just copy if you want.).
+:::
+
 ## Install
 
-1. Copy the plugin into your project's `Plugins` folder.
-2. Open **Edit → Plugins** and enable **Modular Game Settings** and **CommonUI**.
-3. Restart the editor.
+1. Use Unreal Engine's docs on how to install a [Plugin](https://dev.epicgames.com/documentation/unreal-engine/plugins-in-unreal-engine). Or if you have purchased the plugin just enable it in your Edit->Plugins->Modular Game Settings.
 
 ---
 
@@ -23,7 +27,11 @@ The Getter/Setter reads and writes the value. VSync lives in Game User Settings.
 3. Override **Get Value**: return `"true"` or `"false"` from `Get Game User Settings → Is VSync Enabled`.
 4. Override **Set Value**: call `Set VSync Enabled` with `Value == "true"`, then `Apply Settings`.
 
-Every value is text: `"true"`, `"2"`, `"0.75"`.
+:::tip
+Every value is string: `"true"`, `"2"`, `"0.75", "SomeStructValue`. in this plugin. 
+
+That is because, every saved setting is stored as a string on some .ini file anyway, so every save-able value can be converted to a string.
+:::
 
 This is the finished `BPGS_VSync` from the [Example Project](./Example-Project.md). Drag to move around, scroll to zoom.
 
@@ -110,9 +118,22 @@ A registry is one page of the menu.
 | **On Setting Value Changed** | Check the box if `Value == "true"`. |
 | **On Check State Changed** | `Get Setting → Set Value` with `"true"` or `"false"`. |
 
+:::Warning
+Following widget does not use a **Checkbox** but a custom widget. But the logic is the same as the checkbox.
+:::
+
 ![The event graph of a toggle row widget](./img/M06_ToggleRowWidget.png)
 
 A row only does two things: show what it is told, and report what the player did.
+
+
+:::tip
+You actually do not have to use "Modular Setting Entry Widget" as parent. That class is there for just making stuff faster.
+
+The actual logic actually comes from the `Modular Game Settings` Interface which you can add to your widgets.
+
+So you can access the same settings events in your custom widget if you were to use that interface.
+:::
 
 ---
 
@@ -131,7 +152,7 @@ Every toggle you add later uses this row.
 2. Set **Widget Mapping** to `DA_SettingWidgets`.
 3. Set **Entry Widget Class** to `WBP_SettingRow_Toggle`. Unreal requires one. The mapping decides what is really used.
 4. On **Event Construct**, call `SettingsList → Set Registry` with `DA_Settings_Display`.
-5. Add an **Apply** button that calls **Apply Changes**, and a **Discard** button that calls **Discard Changes**.
+5. Add an **Apply** button that calls **Apply Changes**, and a **Discard** button that calls **Discard Changes**. (You can hide or show these buttons based on if a setting in the registry is "dirty".)
 
 ![The list view in the UMG designer, with its Widget Mapping set](./img/M08_ListViewDesigner.png)
 

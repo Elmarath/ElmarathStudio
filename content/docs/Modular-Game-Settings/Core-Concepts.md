@@ -41,7 +41,13 @@ A **Getter/Setter** knows where a value lives.
 - **On Changes Applied** (optional): runs once after an Apply. Save here to write the disk once.
 - **On Other Setting Changed** (optional): runs when another setting on the page changes.
 
+All the values are strings, that is because all the saved values are stored in a string in some .ini file.
+
 Variables marked *Instance Editable* show up on the setting in the registry, so one Blueprint can serve many settings.
+
+:::note
+This plugin made the choice of setting only one value per setting to simplify the system. So if you want to set multiple settings in one getter setter (For example 2 input slots for a input mapping row), you may have to use string operations in order to parse multiple setting values to a getter setter.
+:::
 
 ---
 
@@ -94,4 +100,8 @@ A change can cause another change. The chain stops at a depth of 8, and a warnin
 
 ## Fragments
 
-A **Fragment** is a Blueprint with any variables you like. Add it to a setting, section or registry, and read it with **Find Fragment**. The plugin gives fragments no meaning. Use them for descriptions, icons or a "requires restart" flag.
+A **Fragment** is a Blueprint with any variables you like. Add it to a setting, section or registry, and read it with **Find Fragment**. The plugin gives fragments no meaning. Use them for descriptions, icons or a video etc.
+
+:::tip
+You can access these data fragments in your game setting panels to push notifications to screen, show "Requires Restart" prompt etc. They are just data that you manupilate and control.
+:::

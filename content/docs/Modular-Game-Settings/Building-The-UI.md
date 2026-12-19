@@ -10,6 +10,10 @@ The plugin has no look of its own. You build the rows.
 
 A row draws one setting. Make a Widget Blueprint with **Modular Setting Entry Widget** as the parent. It receives five events:
 
+:::tip
+If you don't want to use `Modular Setting Entry Widget`, you can use your custom class and add `Modular Game Settings` interface to it. Then you can recieve the same events. But the built-in widget is recommended for gamepad focus. (But you can achieve that yourself too.) 
+:::
+
 | Event | When | Usually |
 | --- | --- | --- |
 | **On Setting Assigned** | The row starts showing a setting. | Set the label, read fragments. |
@@ -21,7 +25,7 @@ A row draws one setting. Make a Widget Blueprint with **Modular Setting Entry Wi
 To send the player's input back, call **Get Setting → Set Value**.
 
 :::warning Rows are recycled
-The list only creates the rows that fit on screen and reuses them while scrolling. Draw everything in **On Setting Assigned**, and undo it in **On Setting Released**.
+The list only creates the rows that fit on screen and reuses them while scrolling. Draw everything in **On Setting Assigned**, and undo it in **On Setting Released**. That is an optimization behavior of a `List View` in unreal engine. If you would like to learn more: [Docs](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/ListView?application_version=5.0)
 :::
 
 **Your own base widget?** Any Widget Blueprint works if it implements **User Object List Entry** and **Modular Setting Widget** (*Class Settings → Interfaces*).
@@ -96,5 +100,5 @@ Without a section widget, no titles are shown. A section with only hidden settin
 
 - Call **Focus First Setting** when your menu activates.
 - Section titles are skipped automatically.
-- In a row based on *Modular Setting Entry Widget*, implement **Get Primary Gamepad Focus Widget** and return the control that should get focus.
+- In a row based on *Modular Setting Entry Widget*, implement **Get Primary Gamepad Focus Widget** and return the control that should get focus. For example the "Run" button on an `Action Setting` should get the focus rather then the row itself. 
 - Bind Apply and Discard to gamepad buttons with CommonUI input actions.

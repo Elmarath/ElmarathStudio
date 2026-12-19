@@ -75,6 +75,8 @@ export interface DocCategory {
   summary?: string;
   /** `content/...` path or URL of the square thumbnail. */
   thumbnail?: string;
+  /** `content/...` path or URL of a wide background picture for the home page carousel (`background:` in _category_.yaml). Falls back to a blurred thumbnail. */
+  background?: string;
   /** Listed first in the home page carousel. */
   featured: boolean;
   /** `wip: true`: the docs are still being written; tagged "Work in progress". */
@@ -383,6 +385,7 @@ function parseDocs(files: Map<string, string>): DocCategory {
       description: m.description != null ? String(m.description) : link?.description != null ? String(link.description) : undefined,
       summary: m.summary == null ? undefined : String(m.summary),
       thumbnail: thumbnail == null ? undefined : resolveAsset(`${dir}/_category_.yaml`, thumbnail),
+      background: m.background == null ? undefined : resolveAsset(`${dir}/_category_.yaml`, String(m.background)),
       featured: m.featured === true,
       wip: m.wip === true,
       links: Object.fromEntries(Object.entries(links).map(([k, v]) => [k, String(v)])),

@@ -56,8 +56,11 @@
 .prose .loop-figure figcaption { margin-top: 10px; text-align: center; font-size: 13.5px; color: var(--text-3); }
 .prose .broken-image { display: inline-flex; gap: 8px; align-items: center; padding: 12px 16px; border-radius: var(--r-md); background: var(--surface-raised); color: var(--text-3); font-size: 14px; }
 .image-viewer { width: auto; max-width: 96vw; max-height: 94dvh; padding: 0; border: 0; background: none; cursor: zoom-out; overflow: visible; }
-.image-viewer img { max-width: 96vw; max-height: 94dvh; width: auto; height: auto; border-radius: var(--r-md); }
+.image-viewer img { display: block; max-width: 96vw; max-height: 94dvh; width: auto; height: auto; border-radius: var(--r-md); cursor: default; }
 .image-viewer::backdrop { background: rgb(0 0 0 / 0.85); }
+.image-viewer-close { position: fixed; top: 16px; right: 16px; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgb(255 255 255 / 0.25); border-radius: 50%; background: rgb(0 0 0 / 0.6); color: #fff; cursor: pointer; }
+.image-viewer-close:hover, .image-viewer-close:focus-visible { background: rgb(0 0 0 / 0.85); border-color: #fff; }
+html.viewer-open { overflow: hidden; }
 
 /* Tables scroll sideways when wide. */
 .prose .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-sm); }

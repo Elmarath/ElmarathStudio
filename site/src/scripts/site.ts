@@ -150,23 +150,42 @@ document.addEventListener('click', (e) => {
 });
 
 // --- Images: click to see them full size ------------------------------------
-document.addEventListener('click', (e) => {
-  const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-zoom]');
-  if (!link || e.metaKey || e.ctrlKey) return;
-  e.preventDefault();
-  let viewer = $<HTMLDialogElement>('dialog.image-viewer');
-  if (!viewer) {
-    viewer = document.createElement('dialog');
-    viewer.className = 'image-viewer';
-    viewer.innerHTML = '<img alt="">';
-    viewer.addEventListener('click', () => viewer!.close());
-    document.body.append(viewer);
-  }
-  const img = viewer.querySelector('img')!;
-  img.src = link.href;
-  img.alt = link.querySelector('img')?.alt ?? '';
-  viewer.showModal();
-});
+// The click is caught in the capture phase and stopped there, so the client
+// router never sees it and the page never navigates away from where you're reading.
+document.addEventListener(
+  'click',
+  (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-zoom]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    let viewer = $<HTMLDialogElement>('dialog.image-viewer');
+    if (!viewer) {
+      viewer = document.createElement('dialog');
+      viewer.className = 'image-viewer';
+      viewer.setAttribute('aria-label', 'Enlarged image');
+      viewer.innerHTML =
+        '<button type="button" class="image-viewer-close" aria-label="Close image" title="Close (Esc)">' +
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+        '</button><img alt="">';
+      // The close button, or a click anywhere outside the picture, closes it.
+      viewer.addEventListener('click', (ev) => {
+        if ((ev.target as Element) !== viewer!.querySelector('img')) viewer!.close();
+      });
+      viewer.addEventListener('close', () => document.documentElement.classList.remove('viewer-open'));
+      document.body.append(viewer);
+    }
+    const img = viewer.querySelector('img')!;
+    img.src = link.href;
+    img.alt = link.querySelector('img')?.alt ?? '';
+    document.documentElement.classList.add('viewer-open'); // no scrolling behind it
+    viewer.showModal();
+    viewer.querySelector<HTMLButtonElement>('.image-viewer-close')!.focus();
+  },
+  true,
+);
+// A page swap leaves nothing open.
+document.addEventListener('astro:before-swap', () => $<HTMLDialogElement>('dialog.image-viewer')?.close());
 
 // --- Code blocks: copy -------------------------------------------------------
 document.addEventListener('click', async (e) => {

@@ -2,7 +2,8 @@ label: "Modular Game Settings"
 position: 12
 summary: "Build any settings menu in Unreal Engine: you decide how values are saved and how the menu looks, the plugin handles everything in between."
 description: "Learn how to build a settings menu with Modular Game Settings!"
-thumbnail: thumbnail.png
+thumbnail: thumbnail.webp
+background: background.webp
 featured: false
 wip: true
 # TODO: add the links (fab, github) once the plugin is released.

@@ -6,22 +6,24 @@ sidebar_position: 1
 
 ::plugin-links
 
-**Modular Game Settings** builds settings menus in Unreal Engine: graphics, audio, controls, gameplay, accessibility, anything the player can change.
+**Modular Game Settings** is a bridge between your game settings and your user interface.
 
-You decide which settings exist, where their values are saved, and how a row looks. The plugin handles the rest: Apply and Discard, presets, settings that depend on each other, and the list on screen.
+It is a system-agnostic tool: use your own settings API or the existing Game User Settings. It is also UI-agnostic: use whatever UMG widgets you like. It lets you handle your settings in the editor, without any C++ code.
+
+You decide which settings exist, where their values are saved, and how a row looks. The plugin handles the rest: Bulk Apply and Discard, presets, settings that depend on each other, edit conditions and more.
 
 ![The Display page of a settings menu built with the plugin](./img/museum_Display.jpg)
 
 ## Features
 
-- **Settings are Data Assets.** Add a setting by adding an entry.
-- **No C++.** Getters, setters, rules and widgets are Blueprints.
-- **Your UI.** The plugin has no style. Any widget can be a row.
-- **Your save system.** Game User Settings, console variables, a SaveGame: the plugin doesn't care.
-- **Apply and Discard** across all tabs.
+- **Setting Registries are Data Assets.** Add a setting by adding an entry into a registry. (E.g. Display, Audio are registries.)
+- **No C++ Needed.** Getters, setters, rules and widgets are objects that can be extended via Blueprints.
+- **Your UI.** The plugin has no style. Any widget can be a setting row.
+- **Your save system.** Game User Settings, console variables, a SaveGame: the plugin doesn't care. You just use your own getters and setters.
+- **Bulk Actions on Settings** use multiple settings or even mutliple registries to update benchmark results, apply or settings in bulk or any action you want.
 - **Edit conditions.** Disable or hide a setting based on another, with a reason shown.
-- **Presets** that switch to *Custom* when they stop matching.
-- **Built on CommonUI**, with gamepad focus included.
+- **Presets** that edits and get effected by multiple settings at once. (E.g. Overall Scalability.)
+- **Built on CommonUI**, not needed, but for common gamepad requirements, plugin recommends to use Common UI derived widgets.
 
 ## The Five Pieces
 
@@ -35,7 +37,6 @@ You decide which settings exist, where their values are saved, and how a row loo
 
 ## Requirements
 
-- Unreal Engine 5.9
 - Windows, macOS or Linux
 - CommonUI (included with Unreal Engine)
 
