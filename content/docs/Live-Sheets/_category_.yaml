@@ -3,6 +3,7 @@ position: 13
 summary: "Keep your game data in an online spreadsheet. Change a number or a text there and your game updates, without a new build."
 description: "Learn how to use Live Sheets!"
 thumbnail: thumbnail.png
+background: background.png
 featured: false
 wip: true
 # TODO: add the links (fab, github) once the plugin is released.
