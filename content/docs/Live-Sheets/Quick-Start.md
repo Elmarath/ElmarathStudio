@@ -82,7 +82,7 @@ Without a type, **Get Value** reads the text as whatever type you ask for. But t
 
 3. Look at **Preview**. Numbers are now shown as numbers.
 
-![SCREENSHOT: The Columns list with a type picked for each column, and the Preview below it](./img/LS_ColumnTypes.png)
+![The Columns list of a Live Sheet, with a type for each column and a Value Map for the Mesh column](./img/LS_ColumnTypes.webp)
 
 :::note What is the Default Value?
 It is the value used when a cell is empty or cannot be read. Its *type* is what matters most. Read more in [How It Works](./Core-Concepts.md#column-types).

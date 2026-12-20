@@ -6,7 +6,7 @@ sidebar_position: 1
 
 ::plugin-links
 
-<!-- TODO: add the showcase clip (a number changes in the Google Sheet and the demo in the museum follows it) here, like the other plugins' Overview pages: cd site && npm run video -- <export> ../content/docs/Live-Sheets, then ::video ./<name>.mp4 Caption -->
+::video ./how-it-works.mp4 A value changes in the online sheet, and the project follows: at runtime, in the UI and in the editor
 
 **Live Sheets** keeps your game data live.
 
@@ -14,7 +14,7 @@ Your game reads a simple table of rows and columns, and the plugin keeps that ta
 
 Google Sheets and JSON come ready to use. For anything else you write a small **refresher** in Blueprint or C++, and the rest of the plugin works with it as it is. See [Bring Your Own API](./Extension-Points.md).
 
-![SCREENSHOT: A Google Sheet with weapon stats on the left and the same numbers shown in the game on the right](./img/LS_Showcase.png)
+![Online data on the left, Live Sheets converting it in the middle, and the project using it at runtime and in the editor on the right](./img/LS_Showcase.webp)
 
 ---
 
@@ -84,6 +84,46 @@ The Live Sheet asset is not read while the game runs. You give it to the **Live 
 - **Pull, not push.** Live Sheets asks for new rows on a timer or when you say so. A source can't push rows into the game by itself. See [How Live Is It?](./Extension-Points.md#how-live-is-it).
 - **Flat tables.** One row per thing, one column per property, one value per cell.
 - **Not a save game.** It is for data *you* control, not for the player's progress.
+
+---
+
+## FAQ
+
+### What is a Live Sheet?
+
+It is an asset you add to your project that points at your online data, like a Google Sheet. Live Sheets reads that data and turns it into values Unreal can use, so you can change the data online without rebuilding your project.
+
+### Do I need to know how to use APIs or JSON?
+
+No. If your data is in a Google Sheet, paste its link into the Live Sheet and press **Refresh Now**. JSON and your own API are there if you ever need them. See [Data Sources](./Data-Sources.md).
+
+### Which online sources can I use?
+
+Google Sheets and JSON files from a web address work out of the box. If your data comes from your own backend or API, you can add your own refresher so Live Sheets reads it the same way. See [Bring Your Own API](./Extension-Points.md).
+
+### Does it only work in the editor?
+
+No. You can refresh data in the editor and also while your project is running. Either way, the values arrive as normal Unreal types.
+
+### Which value types can I use?
+
+Text, whole numbers, decimals, true/false, Gameplay Tags, soft object references, colors, vectors and lists. You pick the type for each column, and Live Sheets converts the text from your sheet into it. See the [Reference](./Reference.md).
+
+### Can I use one sheet for many things?
+
+Yes. A sheet can hold many rows and columns, for example inventory items, events or settings. Each row has a name, and you read any value by its row name and column.
+
+### Do I need to write C++?
+
+No. You set everything up in the editor and read the values with Blueprint nodes. Live Sheets is a C++ plugin with Blueprint support, and the source is included if you want to extend a step.
+
+### Will it change my online data?
+
+No. The plugin only reads from your source and fills the Live Sheet asset. It never writes back. When you refresh in the editor, it can also fill in the Value Maps and column settings of your Live Sheet asset.
+
+### Do I have to rebuild or restart my project to see new data?
+
+No. Press **Refresh Now** in the editor, or refresh from Blueprint while your project runs, and the new values appear as soon as they have downloaded.
 
 ---
 
