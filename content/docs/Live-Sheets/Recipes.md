@@ -140,10 +140,10 @@ Nodes to copy: **Get Live Sheet Subsystem** â†’ **Get Sheet Data** (`LS_Tips`) â
 
 **Goal:** Your sheet says `Exists` and `Missing`, but you want true and false.
 
-A **Boolean_Value** already reads `TRUE`, `FALSE`, `YES`, `NO`, `1`, `0`, `ON` and `OFF`. For any other word, use the **Value Map**.
+A **Boolean_Value** always uses the **Value Map**. Every text in the column gets an entry. Texts like `TRUE`, `FALSE`, `YES`, `NO`, `1`, `0`, `ON` and `OFF` start with the value you would expect. Any other word starts as the default value, and you decide what it means.
 
 1. In the Live Sheet, set the column type to **Boolean_Value**.
-2. Click **Refresh Now**, or **Update Value Map**. The words the type can't read, `Exists` and `Missing`, are added to the column's **Value Map**.
+2. Click **Refresh Now**, or **Update Value Map**. Every text in the column, `Exists` and `Missing` included, is added to the column's **Value Map**.
 3. Open each entry and set its **Value**: tick it for `Exists`, leave it unticked for `Missing`.
 
 ![SCREENSHOT: The Value Map of a Boolean column, with Exists ticked and Missing unticked](./img/LS_RecipeValueMap.png)

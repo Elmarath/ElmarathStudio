@@ -78,7 +78,7 @@ The address must answer a normal `GET` request with a **JSON array of objects**.
 | **Row Key Field** | The field that holds the row name. Default is `Name`. An object without it is skipped. |
 | **Timeout Seconds** | How long to wait for the server. After that the refresh fails and the old rows are kept. |
 
-![SCREENSHOT: The JSON URL Refresher settings filled in](./img/LS_JsonRefresher.png)
+![The JSON URL Refresher settings filled in, with the Url and Row Key Field, and the button row above them](./img/LS_JsonRefresher.png)
 
 How JSON turns into cells:
 

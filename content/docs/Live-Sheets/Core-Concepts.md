@@ -73,7 +73,7 @@ A typed column is read in this order. The first step that applies wins:
 So as long as the row and the column exist, a typed column **always gives you a value**, and your game never breaks on a typo in a cell. A column without a type has no safety net: if the text cannot be read, you get nothing back.
 
 :::tip You don't have to fill the Columns list by hand
-Click **Refresh Now** and the list is made for you, one entry per column. When you pick a type, the plugin adds the texts it cannot read by itself (like `Exists`) to the **Value Map**. You only choose what they mean. **Update Value Map** does the same on demand.
+Click **Refresh Now** and the list is made for you, one entry per column. When you pick a type, the plugin adds the texts it cannot read by itself (like `Exists`) to the **Value Map**. A **Boolean_Value** column lists every text, `TRUE` and `FALSE` included. You only choose what they mean. **Update Value Map** does the same on demand. To stop the plugin from filling the Value Maps by itself, switch **Auto Update Value Map** to Off. It is the button next to **Refresh Now** on the Live Sheet. **Update Value Map** still works.
 :::
 
 ![SCREENSHOT: A Boolean column with a Value Map that says Exists is true and Missing is false](./img/LS_ValueMap.png)

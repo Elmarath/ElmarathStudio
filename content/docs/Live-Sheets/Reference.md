@@ -19,10 +19,16 @@ Create it with *right click → Live Sheets → Live Sheet*.
 | **Auto Refresh Seconds** | Seconds between two refreshes. Smallest value is 1. Default 60. |
 | **Preview** | Every cell the way the game reads it. Only for looking. Editing it changes nothing. |
 
+![The button row of a Live Sheet: Refresh Now, Update Value Map, Clear Unused Columns and the Auto Update Value Map switch](./img/LS_EditorButtons.png)
+
 | Button | What it does |
 | --- | --- |
 | **Refresh Now** | Downloads new rows right now and stores them in the asset. Save the asset to keep them for your packaged game. |
-| **Update Value Map** | Adds the texts that a typed column cannot read by itself to its **Value Map**, and updates the Preview. |
+| **Update Value Map** | Fills the **Value Map** of each typed column, and updates the Preview. It adds the texts the type cannot read by itself, and every text of a **Boolean_Value** column. |
+| **Clear Unused Columns** | Removes the **Columns** entries that no row has anymore, for example columns left over from another source. Their types and value maps are lost. Click **Refresh Now** first. |
+| **Auto Update Value Map: On / Off** | A switch. On fills the Value Maps after every refresh and every change. Off leaves them alone, so you edit them by hand. **Update Value Map** works either way. |
+
+The same actions are Blueprint nodes for Editor Utility Widgets: **Refresh Live Sheet In Editor**, **Update Live Sheet Value Map** and **Clear Unused Live Sheet Columns**. They only exist in the editor. To know when a refresh ends, bind **On Refreshed** and **On Refresh Failed** on the asset's **Sheet**.
 
 ---
 
