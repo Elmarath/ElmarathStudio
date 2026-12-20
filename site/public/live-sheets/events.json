@@ -1,5 +1,5 @@
 [
-  { "Name": "WeekendEvent", "Title": "Double XP Weekend", "Message": "Earn twice the XP until Monday.", "Active": true, "DiscountPercent": 0, "Color": "#F8D33F" },
-  { "Name": "SummerSale", "Title": "Summer Sale", "Message": "Every skin is 25% off.", "Active": false, "DiscountPercent": 25, "Color": "#3FB8F8" },
-  { "Name": "AnniversaryGift", "Title": "Anniversary Gift", "Message": "Log in to claim a free emote.", "Active": false, "DiscountPercent": 0, "Color": "#F85D8A" }
+  { "Name": "WeekendEvent", "Title": "Double XP Weekend", "Message": "Earn twice the XP until Monday.", "Category": "gameplay", "Active": true, "DiscountPercent": 0, "Color": "#F8D33F" },
+  { "Name": "SummerSale", "Title": "Summer Sale", "Message": "Every skin is 25% off.", "Category": "visual", "Active": false, "DiscountPercent": 25, "Color": "#3FB8F8" },
+  { "Name": "AnniversaryGift", "Title": "Anniversary Gift", "Message": "Log in to claim a free emote.", "Category": "visual", "Active": false, "DiscountPercent": 0, "Color": "#F85D8A" }
 ]
