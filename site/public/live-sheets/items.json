@@ -1,0 +1,6 @@
+[
+  { "Id": "Sword", "Name": "Iron Sword", "Mesh": "/Engine/BasicShapes/Cube.Cube", "Durability": 100, "IsEquipable": true, "SellValue": 45, "ItemTag": "Item.Weapon.Sword" },
+  { "Id": "Helmet", "Name": "Steel Helmet", "Mesh": "/Engine/BasicShapes/Sphere.Sphere", "Durability": 80, "IsEquipable": true, "SellValue": 30, "ItemTag": "Item.Armor.Helmet" },
+  { "Id": "Potion", "Name": "Health Potion", "Mesh": "/Engine/BasicShapes/Cylinder.Cylinder", "Durability": 0, "IsEquipable": false, "SellValue": 10, "ItemTag": "Item.Consumable.Potion" },
+  { "Id": "PreciousItem", "Name": "Precious Gem", "Mesh": "/Engine/BasicShapes/Cone.Cone", "Durability": 0, "IsEquipable": false, "SellValue": 500, "ItemTag": "Item.Treasure.PreciousItem" }
+]
