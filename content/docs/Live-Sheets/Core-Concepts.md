@@ -76,7 +76,7 @@ So as long as the row and the column exist, a typed column **always gives you a 
 Click **Refresh Now** and the list is made for you, one entry per column. When you pick a type, the plugin adds the texts it cannot read by itself (like `Exists`) to the **Value Map**. A **Boolean_Value** column lists every text, `TRUE` and `FALSE` included. You only choose what they mean. **Update Value Map** does the same on demand. To stop the plugin from filling the Value Maps by itself, switch **Auto Update Value Map** to Off. It is the button next to **Refresh Now** on the Live Sheet. **Update Value Map** still works.
 :::
 
-![SCREENSHOT: A Boolean column with a Value Map that says Exists is true and Missing is false](./img/LS_ValueMap.png)
+![The Value Map of a Gameplay Tag column: each text on the left is turned into the Gameplay Tag on the right](./img/LS_ValueMap.png)
 
 ---
 

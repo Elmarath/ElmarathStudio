@@ -40,8 +40,6 @@ Both send a plain `GET`, with no login and no custom headers. If your API needs 
 
 Click **Share** and change *General access* to **Anyone with the link**, as **Viewer**. No sign in and no API key is needed.
 
-![SCREENSHOT: The Google Sheets Share window set to Anyone with the link, Viewer](./img/LS_GoogleShare.png)
-
 :::warning The link is public
 Anyone who has the link can read the sheet. Never put passwords, keys or private player data in it.
 :::
@@ -114,7 +112,7 @@ Add them in the Live Sheet, under **Sheet → Manipulators**. They run **from to
 | **Split Value Pairs** | Splits one column of `Label_Number` pairs into one column per label. |
 | **Multiple Manipulators** | Keeps a group of manipulators together as one step. |
 
-![SCREENSHOT: The Manipulators list with Row Name From Columns added](./img/LS_Manipulators.png)
+![A Split Value Pairs manipulator in the Manipulators list of a Live Sheet](./img/LS_Manipulators.png)
 
 ### Row Name From Columns
 

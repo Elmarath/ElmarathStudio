@@ -23,8 +23,8 @@ Each recipe stands on its own and starts with a goal. They use the nodes from th
 3. Set the types: `Damage` and `Magazine` to **Integer_Value**, `FireRate` to **Float_Value**.
 4. In your weapon Blueprint, read the values when the weapon is created, and keep them in variables.
 
-:::info Blueprint placeholder: BP_Weapon › Event BeginPlay
-Nodes to copy: **Event BeginPlay** → **Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Weapons`) → three **Get Value** nodes with Row = the weapon's name and Columns `Damage` (Integer_Value), `FireRate` (Float_Value), `Magazine` (Integer_Value) → **Set** Damage, Fire Rate and Magazine Size variables from each **Value**.
+:::info Blueprint: BP_Weapon › Event BeginPlay
+**Event BeginPlay** → **Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Weapons`) → three **Get Value** nodes with Row = the weapon's name and Columns `Damage` (Integer_Value), `FireRate` (Float_Value), `Magazine` (Integer_Value) → **Set** Damage, Fire Rate and Magazine Size variables from each **Value**.
 :::
 
 :::tip Weapons already in your hands
@@ -48,10 +48,8 @@ Read the numbers when the weapon is *created*, or when you hear **On Sheet Updat
 3. In your banner widget, loop over the rows. For every row, read **Active**. If it is true, read the **Title**, **Message** and **Color**, and make a banner.
 4. Redraw when **On Sheet Updated** fires, so a banner appears or disappears while the player plays. See [Use It In Your Game](./Using-In-Your-Game.md#7-react-when-the-data-changes).
 
-![SCREENSHOT: The event banner in the game, showing Double XP Weekend in yellow](./img/LS_RecipeEventBanner.png)
-
-:::info Blueprint placeholder: WBP_EventBanner › Refresh Banner
-Nodes to copy: **Clear Children** → **Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Events`) → **Get Row Names** → **For Each Loop** → **Get Value** (Row = Array Element, Column `Active`, Value Class `Boolean_Value`) → **Branch** on **Value** → true: **Get Value** `Title`, `Message` (String_Value) and `Color` (Color_Value) → **Create Widget** (banner) → set its texts and color → **Add Child**.
+:::info Blueprint: WBP_EventBanner › Refresh Banner
+**Clear Children** → **Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Events`) → **Get Row Names** → **For Each Loop** → **Get Value** (Row = Array Element, Column `Active`, Value Class `Boolean_Value`) → **Branch** on **Value** → true: **Get Value** `Title`, `Message` (String_Value) and `Color` (Color_Value) → **Create Widget** (banner) → set its texts and color → **Add Child**.
 :::
 
 ---
@@ -85,8 +83,8 @@ Decide what a **missing** row means. For a new, risky feature the safe answer is
 4. Set the types: `Requires` to **GameplayTagList_Value**, `Reward` to **GameplayTag_Value**.
 5. Read **Requires**. Its **Value** is a **Gameplay Tag Container**. Call **Has All** on the player's tags to see if they have everything.
 
-:::info Blueprint placeholder: BFL_GameData › Can Start Quest
-Nodes to copy: inputs **Quest Name** (String) and **Player Tags** (Gameplay Tag Container) → **Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Quests`) → **Get Value** (Row = Quest Name, Column `Requires`, Value Class `GameplayTagList_Value`) → **Value** → **Has All** (Player Tags) → **Return Value**.
+:::info Blueprint: BFL_GameData › Can Start Quest
+Inputs **Quest Name** (String) and **Player Tags** (Gameplay Tag Container) → **Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Quests`) → **Get Value** (Row = Quest Name, Column `Requires`, Value Class `GameplayTagList_Value`) → **Value** → **Has All** (Player Tags) → **Return Value**.
 :::
 
 :::warning Create the tags before you refresh
@@ -106,8 +104,8 @@ A tag that doesn't exist cannot be read. If you click **Refresh Now** first, tho
 
 ![A news carousel in the game with one card for every row of the sheet](./img/LS_RecipeNews.webp)
 
-:::info Blueprint placeholder: WBP_NewsList › Build List
-Nodes to copy: **Event Construct** → **Get Live Sheet Subsystem** → **Get Sheet Data** → **Get Row Names** → **For Each Loop** → **Get Value** `Title`, `Description` (String_Value) and `Version` (Float_Value) → **Create Widget** (WBP_NewsItem) → set its values → **Add Child** to the list.
+:::info Blueprint: WBP_NewsList › Build List
+**Event Construct** → **Get Live Sheet Subsystem** → **Get Sheet Data** → **Get Row Names** → **For Each Loop** → **Get Value** `Title`, `Description` (String_Value) and `Version` (Float_Value) → **Create Widget** (WBP_NewsItem) → set its values → **Add Child** to the list.
 :::
 
 :::note About pictures
@@ -130,8 +128,8 @@ Live Sheets gives you the **address** of a picture as text. Downloading the pict
 
 Add a row to the sheet and it can show up in the game. No patch.
 
-:::info Blueprint placeholder: BFL_GameData › Get Random Tip
-Nodes to copy: **Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Tips`) → **Get Row Names** → **Random Array Item** → **Get Value** (Row = the random name, Column `Text`, Value Class `String_Value`) → **Value** → **Return Value**.
+:::info Blueprint: BFL_GameData › Get Random Tip
+**Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Tips`) → **Get Row Names** → **Random Array Item** → **Get Value** (Row = the random name, Column `Text`, Value Class `String_Value`) → **Value** → **Return Value**.
 :::
 
 ---
@@ -145,8 +143,6 @@ A **Boolean_Value** always uses the **Value Map**. Every text in the column gets
 1. In the Live Sheet, set the column type to **Boolean_Value**.
 2. Click **Refresh Now**, or **Update Value Map**. Every text in the column, `Exists` and `Missing` included, is added to the column's **Value Map**.
 3. Open each entry and set its **Value**: tick it for `Exists`, leave it unticked for `Missing`.
-
-![SCREENSHOT: The Value Map of a Boolean column, with Exists ticked and Missing unticked](./img/LS_RecipeValueMap.png)
 
 The Value Map is checked **first**. Anything in it wins over the type's own reading.
 
@@ -188,8 +184,8 @@ Your UI and gameplay can't tell whether the rows came from a Google Sheet or fro
 1. On the button's **On Clicked**, disable the button and call **Update Sheet** on the subsystem.
 2. In its **On Updated** event, enable the button again. If **Success** is true, show *"Updated"*. If not, show *"Couldn't update"*. The old data is still in use.
 
-:::info Blueprint placeholder: WBP_RefreshButton › On Clicked
-Nodes to copy: **On Clicked** → **Set Is Enabled** (false) → **Get Live Sheet Subsystem** → **Update Sheet** (`LS_Events`) → **On Updated** → **Set Is Enabled** (true) → **Branch** on **Success** → **Set Text** ("Updated" / "Couldn't update").
+:::info Blueprint: WBP_RefreshButton › On Clicked
+**On Clicked** → **Set Is Enabled** (false) → **Get Live Sheet Subsystem** → **Update Sheet** (`LS_Events`) → **On Updated** → **Set Is Enabled** (true) → **Branch** on **Success** → **Set Text** ("Updated" / "Couldn't update").
 :::
 
 ---

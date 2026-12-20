@@ -59,8 +59,6 @@ For each tab you use in the game:
 
 Keep them together, for example in `Content/Data/LiveSheets/`.
 
-![SCREENSHOT: The Content Browser with a LiveSheets folder holding LS_Weapons, LS_Events and LS_Quests](./img/LS_ProjectFolder.png)
-
 ---
 
 ## 4. Save a Copy in the Asset
@@ -94,8 +92,8 @@ Good to know:
 - Calling **Update Sheet** also **restarts the timer**, so the next automatic refresh comes a full interval later.
 - Don't refresh too often. Every 30 to 60 seconds is plenty for most games. The smallest allowed value is 1 second.
 
-:::info Blueprint placeholder: BP_GameInstance › Init
-Nodes to copy: **Event Init** → **Get Live Sheet Subsystem** → **Get Sheet Data** (Sheet Asset `LS_Weapons`), then the same for `LS_Events`. The return values are not used: the call is what starts auto refresh.
+:::info Blueprint: BP_GameInstance › Init
+**Event Init** → **Get Live Sheet Subsystem** → **Get Sheet Data** (Sheet Asset `LS_Weapons`), then the same for `LS_Events`. The return values are not used: the call is what starts auto refresh.
 :::
 
 ---
@@ -114,8 +112,8 @@ Here is a real one from the museum: one **Get Value** for every column, each wit
 
 ![Four Get Value nodes reading the Friendly Name, Category, Version and Description columns of one row](./img/LS_GetValue.png)
 
-:::info Blueprint placeholder: BFL_GameData › Get Weapon Damage
-Nodes to copy: function inputs **Weapon Name** (String) → **Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Weapons`) → **Get Value** (Row = Weapon Name, Column `Damage`, Value Class `Integer_Value`) → **Is Valid** → **Branch**: true returns **Value**, false returns `0`.
+:::info Blueprint: BFL_GameData › Get Weapon Damage
+Function inputs **Weapon Name** (String) → **Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Weapons`) → **Get Value** (Row = Weapon Name, Column `Damage`, Value Class `Integer_Value`) → **Is Valid** → **Branch**: true returns **Value**, false returns `0`.
 :::
 
 Why do it this way?
@@ -143,14 +141,18 @@ This is **Update Sheet** with its **On Updated** pin wired to a custom event. Th
 
 ![The Update Sheet node with its On Updated pin wired to a custom event](./img/LS_UpdateSheet.png)
 
-For a widget that must always be current, use **On Sheet Updated**:
+For a widget that must always be current, use **On Sheet Updated**. Bind it with **Bind Event to On Sheet Updated** on the subsystem:
+
+![Bind Event to On Sheet Updated on the Live Sheet Subsystem, wired to a custom event that receives the Sheet Asset and the Sheet Data](./img/LS_BindOnSheetUpdated.png)
+
+The steps:
 
 1. In **Construct**: **Get Live Sheet Subsystem → Assign On Sheet Updated**.
 2. In the event, check the **Sheet Asset** is the one you care about, then redraw.
 3. In **Destruct**: unbind it.
 
-:::info Blueprint placeholder: WBP_EventBanner › Construct and On Sheet Updated
-Nodes to copy: **Event Construct** → **Get Live Sheet Subsystem** → **Assign On Sheet Updated** → custom event **OnSheetUpdated (Sheet Asset, Sheet Data)** → **Branch** (Sheet Asset == `LS_Events`) → **Refresh Banner**. Then **Event Destruct** → **Unbind Event from On Sheet Updated**.
+:::info Blueprint: WBP_EventBanner › Construct and On Sheet Updated
+**Event Construct** → **Get Live Sheet Subsystem** → **Assign On Sheet Updated** → custom event **OnSheetUpdated (Sheet Asset, Sheet Data)** → **Branch** (Sheet Asset == `LS_Events`) → **Refresh Banner**. Then **Event Destruct** → **Unbind Event from On Sheet Updated**.
 :::
 
 ---
