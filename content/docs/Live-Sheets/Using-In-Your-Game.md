@@ -92,10 +92,6 @@ Good to know:
 - Calling **Update Sheet** also **restarts the timer**, so the next automatic refresh comes a full interval later.
 - Don't refresh too often. Every 30 to 60 seconds is plenty for most games. The smallest allowed value is 1 second.
 
-:::info Blueprint: BP_GameInstance › Init
-**Event Init** → **Get Live Sheet Subsystem** → **Get Sheet Data** (Sheet Asset `LS_Weapons`), then the same for `LS_Events`. The return values are not used: the call is what starts auto refresh.
-:::
-
 ---
 
 ## 6. Read Values in One Place
@@ -111,10 +107,6 @@ Inside each function: **Get Live Sheet Subsystem → Get Sheet Data → Get Valu
 Here is a real one from the museum: one **Get Value** for every column, each with its own **Value Class**.
 
 ![Four Get Value nodes reading the Friendly Name, Category, Version and Description columns of one row](./img/LS_GetValue.png)
-
-:::info Blueprint: BFL_GameData › Get Weapon Damage
-Function inputs **Weapon Name** (String) → **Get Live Sheet Subsystem** → **Get Sheet Data** (`LS_Weapons`) → **Get Value** (Row = Weapon Name, Column `Damage`, Value Class `Integer_Value`) → **Is Valid** → **Branch**: true returns **Value**, false returns `0`.
-:::
 
 Why do it this way?
 
@@ -150,10 +142,6 @@ The steps:
 1. In **Construct**: **Get Live Sheet Subsystem → Assign On Sheet Updated**.
 2. In the event, check the **Sheet Asset** is the one you care about, then redraw.
 3. In **Destruct**: unbind it.
-
-:::info Blueprint: WBP_EventBanner › Construct and On Sheet Updated
-**Event Construct** → **Get Live Sheet Subsystem** → **Assign On Sheet Updated** → custom event **OnSheetUpdated (Sheet Asset, Sheet Data)** → **Branch** (Sheet Asset == `LS_Events`) → **Refresh Banner**. Then **Event Destruct** → **Unbind Event from On Sheet Updated**.
-:::
 
 ---
 

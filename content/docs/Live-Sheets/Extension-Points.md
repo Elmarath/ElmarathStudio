@@ -56,12 +56,8 @@ Both the Google Sheet and the JSON URL refresher send a plain `GET`, with no log
 1. Right click → **Blueprint Class** → pick **Live Sheet Refresher** as the parent. Name it `BPR_MyServer`.
 2. Add a variable for each setting you want, for example `Url`, and tick **Instance Editable**. It then shows up in the Live Sheet, next to the refresher, like the settings of the built-in ones.
 3. Override the **Refresh** event. Ask your API for the data.
-4. When the answer comes, build the rows and call **Finish Refresh** with **Success**, the **Rows** and a **Message**. If the request failed, call it with **Success** off and say why in the **Message**.
+4. When the answer comes, build the rows and call **Finish Refresh** with **Success**, the **Rows** and a **Message**. The **Rows** are a map of row name to **Live Sheet Row**, and each row holds a map of column name to cell text. If the request failed, call **Finish Refresh** with **Success** off and say why in the **Message**.
 5. In a Live Sheet, pick `BPR_MyServer` in the **Refresher** dropdown, fill in its settings and click **Refresh Now**.
-
-:::info Blueprint: BPR_MyServer › Event Refresh
-**Event Refresh** → your web request node (address from the `Url` variable, your key in a header) → in its completed event: read the answer → build a **Live Sheet Rows** struct (a map of row name to **Live Sheet Row**, and each row holds a map of column name to cell text) → **Finish Refresh** (Success true, Rows, Message "Loaded"). If the request failed: **Finish Refresh** with Success false and the error as the Message.
-:::
 
 :::warning Blueprint needs a way to make web requests
 Unreal has no built-in Blueprint node for web requests. For an API in Blueprint, use a plugin that adds them, or the Blueprint nodes of your platform's own service. If you would rather not, write just the refresher in C++ (below) and keep everything else in Blueprint.
@@ -226,10 +222,6 @@ A manipulator works on the rows, whatever made them. The same one works with the
 2. Override **Manipulate**. It gets the **Rows** and returns the rows to use.
 3. In a Live Sheet, add it to **Manipulators**.
 
-:::info Blueprint: BPM_AddDps › Manipulate
-**Manipulate** (input **Rows**) → loop over the rows → read the `Damage` and `FireRate` cells → multiply → add a `DPS` cell to the row → set the row back → **Return Node** (Rows).
-:::
-
 **In C++**, this adds a `DPS` column:
 
 ```cpp
@@ -260,10 +252,6 @@ Use it when a cell holds something the built-in types don't know: a percent, a t
 2. Add a variable named **Value**, of the type you need (a Float for a percent).
 3. Override **Set From Text**. It gets the cell's text. Read it into **Value** and return **true**, or return **false** if the text is not valid.
 4. Pick `BPV_Percent` as the **Default Value** type of a column, or as the **Value Class** of **Get Value**. The result of **Get Value** is then your own type, so its **Value** is ready to read.
-
-:::info Blueprint: BPV_Percent › Set From Text
-**Set From Text** (input **Text**) → remove the `%` sign with **Replace** → **Is Numeric**? → **Branch**: true → **To Float** ÷ 100 → **Set Value** → return **true**; false → return **false**.
-:::
 
 A Blueprint value type always gets a **Value Map**. Turning that off is a C++ option, shown below.
 

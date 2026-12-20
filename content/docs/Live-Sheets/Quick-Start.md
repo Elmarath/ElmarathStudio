@@ -107,10 +107,6 @@ In any Blueprint, for example your Level Blueprint:
    - **Value Class**: `Integer_Value`
 5. Drag from the result and read its **Value**. Connect it to **Print String**.
 
-:::info Blueprint: LS_Weapons › Print the rifle's damage
-**Event BeginPlay** → **Get Live Sheet Subsystem** → **Get Sheet Data** (Sheet Asset `LS_Weapons`) → **Get Value** (Row `Rifle`, Column `Damage`, Value Class `Integer_Value`) → **Value** → **Print String**.
-:::
-
 :::tip Two things called Value
 **Get Value** (a function on the sheet) gives you a *value object*. That object has a variable named **Value** that holds the number. So you read it in two steps: first the function, then the variable.
 :::
