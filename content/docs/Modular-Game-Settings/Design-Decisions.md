@@ -16,13 +16,15 @@ The difference is who it is for. Lyra's settings are declared in C++. Here they 
 
 **Three objects: Setting, Getter/Setter, Row.** The setting says *what* exists, the Getter/Setter says *where* the value lives, and the row says *how* it looks. A redesign can't break saving, and a new save system can't break the UI. The cost is more assets for the first setting.
 
-**Settings are data.** A handful of kinds are written once in C++. Each setting is an entry in a Data Asset, not a class. The cost is that settings find each other by name, so a typo in a graph is possible. Asset validation catches the rest.
+**Settings are data.** A handful of kinds are written once in C++. Each setting is an entry in a Data Asset, not a class. The cost is that settings find each other by name, so a typo in a graph is possible. Asset validation catches the mistakes inside the asset, not the ones in your graphs.
 
-**Every value is text.** One representation means one path for dirty checks, presets and events, and any type fits. Each kind decides how to read it. A Slider treats `"1"` and `"1.0"` as equal. The cost is no compile-time type safety.
+**Every value is text.** One representation means one path for change checks, presets and events, and any type fits. Each kind decides how to read it: a Slider treats `"1"` and `"1.0"` as equal. **Args** carry what doesn't fit in one text. The cost is no compile-time type safety.
 
-**The plugin never saves.** Every project already has a save system, and a second one would give two sources of truth. Your **Set Value** saves, so the game is the only source of truth.
+**Setting a value and saving it are separate.** **Set Value** changes the game and **Save Value** remembers it. That split is what makes a preview possible without touching the save file.
 
-**Edit a copy, never the asset.** Unapplied values live on a runtime copy. Discard is trivial, tabs keep their changes, and two players never see each other's edits.
+**The plugin never saves.** Every project already has a save system, and a second one would give two sources of truth. Your **Save Value** saves, so the game is the only source of truth.
+
+**Edit an instance, never the asset.** Pending values live on a Registry Instance. Reverting is simple, tabs keep their changes, and two players never see each other's edits.
 
 **Presets are derived.** A preset compares itself to the other settings each time. It can't go stale, and it returns to *High* if the player sets everything back.
 
@@ -36,7 +38,7 @@ The difference is who it is for. Lyra's settings are declared in C++. Here they 
 
 - It needs CommonUI.
 - It ships no ready-made widgets. You build the rows.
-- Values are strings.
+- Values are text.
 - A setting can only react to settings on its own page.
 - It is list shaped. A layout like options around a 3D character needs your own UI on top of the registry.
 - There is no built-in "keep these changes? 15…14…13" dialog.
@@ -49,7 +51,9 @@ The plugin has automation tests for the costly parts:
 
 | Test | Protects |
 | --- | --- |
-| `ModularGameSettings.ApplyAndDiscard` | Values are written only when they should be. |
-| `ModularGameSettings.EditConditions` | Rules disable and hide correctly. |
+| `ModularGameSettings.CacheOnly`, `.Preview`, `.SaveImmediately`, `.NoneMode` | Each Update Mode sets and saves only when it should. |
+| `ModularGameSettings.EditConditions`, `.EditConditionDropsPreview` | Rules disable and hide correctly, and a preview is undone. |
 | `ModularGameSettings.Presets` | Presets apply and fall back to *Custom*. |
+| `ModularGameSettings.SettingValue`, `.Args`, `.ArgsWithOptionsAndPresets` | Values and their Args are kept. |
+| `ModularGameSettings.Instances`, `.ListView` | Registry instances and the list stay in step. |
 | `ModularGameSettings.WidgetLookup` | The right row is chosen: override, kind, then parent kind. |

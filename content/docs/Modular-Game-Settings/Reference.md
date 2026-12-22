@@ -21,11 +21,8 @@ A Data Asset: one page of settings.
 
 | Node | Description |
 | --- | --- |
-| **Get All Settings** | Every setting on the page, section by section. |
-| **Find Setting** | The setting with this Setting Name, or nothing. |
+| **Create Registry Instance** | Makes the live settings of this page for a player. Each call makes a new one. |
 | **Find Fragment** | The first page fragment of the given class. |
-| **Has Unapplied Changes** | Whether anything on this page is waiting for Apply. |
-| **Refresh Edit States** | Asks every edit condition again. |
 
 ### Modular Setting Widget Mapping
 
@@ -35,6 +32,27 @@ A Data Asset: which widget draws what.
 | --- | --- |
 | **Row Widgets** | Setting kind → row widget. A kind without an entry uses its parent kind's row. |
 | **Section Widget Class** | The widget for section titles. Without one, no titles are shown. |
+
+---
+
+## Registry Instance
+
+### Modular Settings Registry Instance
+
+The live settings of one registry, with the pending values.
+
+| Node or event | Description |
+| --- | --- |
+| **Get Registry** | The registry asset it was made from. |
+| **Get All Settings** | Every setting on the page, section by section. |
+| **Find Setting** | The setting with this Setting Name, or nothing. |
+| **Apply Pending** | Calls Set Value for every pending setting, then Save Value for each. |
+| **Revert Pending** | Goes back to the saved values, previews included. |
+| **Get Pending Save Status** | Pending if anything on this page is pending. |
+| **Refresh Edit States** | Asks every edit condition again. |
+| **On Setting Value Changed** | *Event.* A value changed, applied or not. |
+| **On Settings Applied** | *Event.* Values were set and saved. Gives each setting with its old and new value. |
+| **On Settings Reverted** | *Event.* The pending changes were reverted. |
 
 ---
 
@@ -48,21 +66,21 @@ The base of every kind.
 | --- | --- |
 | **Setting Name** | The ID. Unique on its page. Players never see it. |
 | **Display Name** | The label the player sees. |
-| **Apply Immediately** | Write every change at once, without waiting for Apply. |
-| **Getter Setter** | Reads and writes the real value. |
+| **Update Mode** | Cache Only, Preview, Save Immediately or None. Not used by presets and actions. |
+| **Getter Setter** | Reads, sets and saves the real value. |
 | **Edit Conditions** | Rules that can disable or hide the setting. |
 | **Fragments** | Extra data for your UI. |
 
 | Node | Description |
 | --- | --- |
-| **Get Value** | The unapplied value if there is one, otherwise the saved value. |
-| **Get Saved Value** | The value in use, as the getter returns it. |
-| **Set Value** | Takes a new value from the player. Ignored while the setting is not editable. |
-| **Is Dirty** | True when there is an unapplied value that differs from the saved one. |
+| **Get Value** | The pending value if there is one, otherwise the saved value. |
+| **Get Saved Value** | The last saved value. |
+| **Set Value** | Takes a new value from the player and handles it by the Update Mode. Ignored while the setting is not editable. |
+| **Get Pending Save Status** | Pending or Saved. |
 | **Get Edit State** | Editable, Disabled or Hidden. |
 | **Get Edit State Reason** | The text given by the edit condition. |
 | **Find Fragment** | The first fragment of the given class. |
-| **Get Registry** | The registry holding this setting. |
+| **Get Registry Instance** | The instance holding this setting. |
 | **Get Owning Player** | The player whose menu this is. |
 
 ### Kinds
@@ -83,9 +101,10 @@ The base of every kind.
 
 | Event or node | Description |
 | --- | --- |
-| **Get Value** | Override. Return the value in use, as text. Called often, keep it quick. |
-| **Set Value** | Override. Put the value into use, and save it if it should persist. |
-| **On Changes Applied** | Override, optional. After all setters of an apply have run. Called on one getter/setter of each class that was written, with the list of changes. |
+| **Get Value** | Override. Return the value in use. Called often, keep it quick. |
+| **Set Value** | Override. Put the value into use without saving it. May run more than once with the same value. |
+| **Save Value** | Override, if the value should persist. Runs after Set Value on Apply, and on every pick of a Save Immediately setting. |
+| **On Changes Applied** | Override, optional. After values were set and saved. Called on one getter/setter of each class that was written, with the list of changes. Not for previews. |
 | **On Other Setting Changed** | Override, optional. Another setting on the page changed, applied or not. |
 | **Get Setting** | The setting this object belongs to. |
 | **Get Owning Player** | The player whose menu this is. |
@@ -110,17 +129,18 @@ No functions. Add variables, read them with **Find Fragment**.
 | Property, node or event | Description |
 | --- | --- |
 | **Widget Mapping** | The mapping asset. Set it before Set Registry. |
-| **Set Registry** | Shows a page. Call again with another registry to switch. |
-| **Get Registry** | The live working copy of the shown page. |
+| **Set Registry** | Shows a page and returns its instance. Reuses the instance it already has for that registry. |
+| **Set Registry Instance** | Shows an instance made elsewhere. |
+| **Get Registry Instance** | The instance being shown. |
 | **Find Setting** | A setting of the shown page. |
-| **Apply Changes** | Writes the unapplied values of every page this list has shown. |
-| **Discard Changes** | Drops the unapplied values of every page this list has shown. |
-| **Has Unapplied Changes** | Whether any shown page has something waiting. |
+| **Apply Pending** | Applies every page this list has shown. |
+| **Revert Pending** | Reverts every page this list has shown. |
+| **Get Pending Save Status** | Pending if any shown page has something pending. |
 | **Refresh Edit States** | Asks every edit condition again. |
 | **Focus First Setting** | Moves focus to the first setting. |
 | **On Setting Value Changed** | *Event.* A value changed, applied or not. |
-| **On Settings Applied** | *Event.* Values were written. Gives each setting with its old and new value. |
-| **On Settings Discarded** | *Event.* Unapplied values were thrown away. |
+| **On Settings Applied** | *Event.* Values were set and saved. Gives each setting with its old and new value. |
+| **On Settings Reverted** | *Event.* The pending changes were reverted. |
 
 ### Modular Setting Entry Widget
 
@@ -143,7 +163,7 @@ For row widgets.
 | --- | --- |
 | **On Setting Assigned** | The row now shows this setting. |
 | **On Setting Value Changed** | The value to draw. |
-| **On Setting Dirty Changed** | The setting became changed, or unchanged. |
+| **On Setting Pending Save Status Changed** | The setting became Pending, or Saved. |
 | **On Setting Edit State Changed** | Editable or Disabled, with the reason. |
 | **On Setting Released** | The row is being put away. Reset it. |
 
@@ -161,6 +181,9 @@ For section title widgets.
 
 | Type | Fields |
 | --- | --- |
+| **Modular Setting Value** | `Value` (text), `Args` (list of texts) |
+| **Modular Setting Update Mode** | `Cache Only`, `Preview`, `Save Immediately`, `None` |
+| **Modular Pending Save Status** | `Saved`, `Pending` |
 | **Modular Setting Edit State** | `Editable`, `Disabled`, `Hidden` (from least to most strict) |
 | **Modular Setting Option** | `Value`, `Display Name` |
 | **Modular Setting Preset** | `Value`, `Display Name`, `Setting Values` |

@@ -11,24 +11,24 @@ The plugin has no look of its own. You build the rows.
 A row draws one setting. Make a Widget Blueprint with **Modular Setting Entry Widget** as the parent. It receives five events:
 
 :::tip
-If you don't want to use `Modular Setting Entry Widget`, you can use your custom class and add `Modular Game Settings` interface to it. Then you can recieve the same events. But the built-in widget is recommended for gamepad focus. (But you can achieve that yourself too.) 
+You don't have to use `Modular Setting Entry Widget`. Your own class gets the same events if it implements **Modular Setting Widget** and **User Object List Entry**. The ready-made base is recommended because it hands gamepad focus to the row's control, which you would otherwise do yourself.
 :::
 
 | Event | When | Usually |
 | --- | --- | --- |
 | **On Setting Assigned** | The row starts showing a setting. | Set the label, read fragments. |
 | **On Setting Value Changed** | There is a value to draw. | Move the slider, check the box. |
-| **On Setting Dirty Changed** | The value became changed or unchanged. | Show or hide a "modified" marker. |
+| **On Setting Pending Save Status Changed** | The setting became Pending or Saved. | Show or hide a "changed" marker. |
 | **On Setting Edit State Changed** | The setting became editable or disabled. | Grey out the control, show the reason. |
 | **On Setting Released** | The row is being put away. | Reset your visuals. |
 
 To send the player's input back, call **Get Setting → Set Value**.
 
-:::warning Rows are recycled
-The list only creates the rows that fit on screen and reuses them while scrolling. Draw everything in **On Setting Assigned**, and undo it in **On Setting Released**. That is an optimization behavior of a `List View` in unreal engine. If you would like to learn more: [Docs](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/ListView?application_version=5.0)
-:::
+**On Setting Pending Save Status Changed** only fires when the status changes. Start with your marker hidden, and hide it again in **On Setting Released**. If a preview should look different from a change that is still waiting, check the setting's **Update Mode** too.
 
-**Your own base widget?** Any Widget Blueprint works if it implements **User Object List Entry** and **Modular Setting Widget** (*Class Settings → Interfaces*).
+:::warning Rows are recycled
+The list only creates the rows that fit on screen and reuses them while scrolling. Draw everything in **On Setting Assigned**, and undo it in **On Setting Released**. That is how a `List View` in Unreal Engine works. If you would like to learn more: [Docs](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/ListView?application_version=5.0)
+:::
 
 Give the row a **Common Button Style**, or it turns white when it is re-enabled.
 
@@ -58,13 +58,14 @@ So a custom kind uses its parent's row until you give it its own, and one specia
 | You want to | Call |
 | --- | --- |
 | Show a page, or switch pages | **Set Registry** |
-| Save the changes | **Apply Changes** |
-| Throw them away | **Discard Changes** |
-| Enable your Apply button | **Has Unapplied Changes** |
+| Show a page you made yourself | **Set Registry Instance** |
+| Save the changes | **Apply Pending** |
+| Undo them | **Revert Pending** |
+| Enable your Apply button | **Get Pending Save Status** |
 | Re-check rules after something outside the menu changed | **Refresh Edit States** |
 | Give a controller a starting row | **Focus First Setting** |
 
-Events: **On Setting Value Changed**, **On Settings Applied**, **On Settings Discarded**.
+Events: **On Setting Value Changed**, **On Settings Applied**, **On Settings Reverted**.
 
 ![The list view selected in the UMG designer](./img/M08_ListViewDesigner.png)
 
@@ -72,9 +73,14 @@ Events: **On Setting Value Changed**, **On Settings Applied**, **On Settings Dis
 
 ## Tabs
 
-Make one registry per tab, and call **Set Registry** when a tab is selected. The list keeps a copy of each page, so one **Apply** covers all tabs.
+Make one registry per tab, and call **Set Registry** when a tab is selected. The list keeps an instance of each page, so one **Apply Pending** covers all tabs.
 
-If you use one list view per tab instead, ask every list **Has Unapplied Changes**, then call **Apply Changes** or **Discard Changes** on each.
+If each tab has its own list view, let the parent screen own the pages:
+
+1. Call **Create Registry Instance** once for each registry, and keep the instances.
+2. Give each list view its instance with **Set Registry Instance**.
+3. Apply and revert by calling **Apply Pending** or **Revert Pending** on every instance.
+4. Bind to each instance's **On Setting Value Changed**, **On Settings Applied** and **On Settings Reverted** to update your buttons.
 
 ---
 
@@ -100,5 +106,5 @@ Without a section widget, no titles are shown. A section with only hidden settin
 
 - Call **Focus First Setting** when your menu activates.
 - Section titles are skipped automatically.
-- In a row based on *Modular Setting Entry Widget*, implement **Get Primary Gamepad Focus Widget** and return the control that should get focus. For example the "Run" button on an `Action Setting` should get the focus rather then the row itself. 
-- Bind Apply and Discard to gamepad buttons with CommonUI input actions.
+- In a row based on *Modular Setting Entry Widget*, implement **Get Primary Gamepad Focus Widget** and return the control that should get focus. For example, the "Run" button of an `Action Setting` should get focus rather than the row itself.
+- Bind Apply and Revert to gamepad buttons with CommonUI input actions.
